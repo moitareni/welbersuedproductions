@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+@theme {
+  --color-onyx: #0A090C;
+  --color-onyx-deep: #0A090C;
+  --color-onyx-300: #141316;
+  --color-onyx-400: #0F0E12;
+  --color-onyx-500: #0A090C;
+  --color-onyx-600: #070608;
+
+  --color-brand-red: #FF0000;
+  --color-brand-red-bright: #FF2222;
+  --color-brand-red-dark: #CC0000;
+
+  --color-platinum: #F0EDEE;
+  --color-platinum-light: #F0EDEE;
+  --color-platinum-muted: rgba(240, 237, 238, 0.6);
+
+  --font-cygrotesk: 'CyGrotesk-GrandDark', sans-serif;
+  --font-geologica: 'Geologica', sans-serif;
+}
+
+@font-face {
+  font-family: 'CyGrotesk-GrandDark';
+  src: url('/fonts/CyGrotesk-GrandDark.otf') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geologica';
+  src: url('/fonts/Geologica-VariableFont_CRSV,SHRP,slnt,wght.ttf') format('truetype-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  background-color: #0A090C;
+  color: #F0EDEE;
+  font-family: 'Geologica', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A090C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262429;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF0000;
+}
+
+/* Typography Hierarchy Standards */
+.font-brand-title {
+  font-family: 'CyGrotesk-GrandDark', sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  font-weight: 900;
+}
+
+.text-geologica-body {
+  font-family: 'Geologica', sans-serif;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.text-geologica-small {
+  font-family: 'Geologica', sans-serif;
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+}
+
+.text-geologica-thin {
+  font-family: 'Geologica', sans-serif;
+  text-transform: uppercase;
+  font-weight: 200;
+  letter-spacing: 0.2em;
+}
+
+/* Custom Glassmorphism Effect */
+.glass-element {
+  /* Frost (Desfoque de fundo) */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  /* Light (-45° e 40% de intensidade) + Transparência */
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 100%);
+
+  /* Borda sutil de luz */
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  /* Depth & Refraction (Luz interna nas bordas e sombra de profundidade) */
+  box-shadow:
+    /* Brilho interno no canto superior esquerdo (-45°) */
+    inset 1px 1px 2px rgba(255, 255, 255, 0.3),
+    /* Sombra interna para dar espessura ao vidro (Depth: 39) */
+    inset -2px -2px 6px rgba(0, 0, 0, 0.15),
+    /* Sombra projetada externa */
+    0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.glass-element:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.glass-element-active,
+.glass-element-active:hover {
+  border-color: rgba(255, 0, 0, 0.65);
+  box-shadow:
+    inset 1px 1px 2px rgba(255, 255, 255, 0.6),
+    inset -2px -2px 6px rgba(0, 0, 0, 0.15),
+    0 12px 30px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 0, 0, 0.25);
+}
+
+/* Glass Player — frosted bar with directional light border */
+.glass-player {
+  /* 1. Base translúcida (muito sutil) */
+  background: rgba(30, 30, 30, 0.15);
+
+  /* 2. Frost (Desfoque) + Saturação para manter as cores de fundo vivas */
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+
+  /* 3. Light (-45°) - Borda Iluminada Direcional */
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+
+  /* 4. Refraction & Depth (Volumetria) */
+  box-shadow:
+    inset 1px 1px 2px rgba(255, 255, 255, 0.06),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Glass Testimonial Card — Same glass technique as .glass-player */
+.glass-card {
+  /* 1. Base translúcida sutil */
+  background: rgba(30, 30, 30, 0.22);
+
+  /* 2. Frost (Desfoque) + Saturação */
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+
+  /* 3. Light (-45°) - Borda Iluminada Direcional */
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+
+  /* 4. Refraction & Depth (Volumetria) */
+  box-shadow:
+    inset 1px 1px 2px rgba(255, 255, 255, 0.08),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.15),
+    0 12px 36px rgba(0, 0, 0, 0.4);
+}
+
+.glass-panel {
+  background: rgba(18, 18, 18, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-panel-interactive {
+  transition: border-color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.glass-panel-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Stepped REC Blink - Strictly abrupt ON/OFF without fade */
+.rec-led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #FF0000;
+  box-shadow: 0 0 8px #FF0000;
+  animation: recStepBlink 1s steps(1, start) infinite;
+}
+
+@keyframes recStepBlink {
+
+  0%,
+  100% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  50% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* 3D Transform Utilities */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.perspective-1500 {
+  perspective: 1500px;
+}
+
+
+/* Hero Secondary CTA — draw top/bottom borders on hover */
+.cta-draw {
+  position: relative;
+}
+
+.cta-draw::before,
+.cta-draw::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: 0.5px;
+  border-radius: 5px;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cta-draw::before {
+  top: 0;
+  transform-origin: right center;
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.5) 16%);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.cta-draw::after {
+  bottom: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.5) 84%,
+      rgba(255, 255, 255, 0) 100%);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.12s;
+}
+
+.cta-draw:hover::before {
+  transform: scaleX(1);
+}
+
+.cta-draw:hover::after {
+  transform: scaleX(1);
+}

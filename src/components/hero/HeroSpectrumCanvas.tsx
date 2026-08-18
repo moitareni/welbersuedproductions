@@ -1,0 +1,268 @@
+import React, { useEffect, useRef } from 'react';
+
+interface Column {
+  x: number;
+  h: number;
+  v: number;
+  seed: number;
+  phase: number;
+  ignited: boolean;
+  ignitedAt: number;
+}
+
+interface ShockwavePulse {
+  x: number;
+  y: number;
+  r: number;
+  a: number;
+}
+
+export const HeroSpectrumCanvas: React.FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animId: number;
+    let W = 0;
+    let H = 0;
+    let DPR = 1;
+
+    const mouse = {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.5,
+      px: window.innerWidth * 0.5,
+      py: window.innerHeight * 0.5,
+      vx: 0,
+      vy: 0,
+      speed: 0,
+      energy: 0,
+      lastMove: performance.now(),
+    };
+
+    const cols: Column[] = [];
+    const pulses: ShockwavePulse[] = [];
+    let t = 0;
+
+    const introStart = performance.now();
+    const introDuration = 1500;
+    let introOrigin = window.innerWidth * 0.5;
+
+    const buildColumns = () => {
+      cols.length = 0;
+      const spacing = 11;
+      for (let x = 0; x < W + spacing; x += spacing) {
+        cols.push({
+          x,
+          h: 0,
+          v: 0,
+          seed: Math.random() * 1000,
+          phase: Math.random() * Math.PI * 2,
+          ignited: false,
+          ignitedAt: 0,
+        });
+      }
+    };
+
+    const handleResize = () => {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      W = rect.width || window.innerWidth;
+      H = rect.height || 450;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      introOrigin = W * 0.5;
+      buildColumns();
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    const handlePointerMove = (e: MouseEvent | PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+
+      mouse.px = mouse.x;
+      mouse.py = mouse.y;
+      mouse.x = localX;
+      mouse.y = localY;
+      mouse.lastMove = performance.now();
+      mouse.vx = mouse.x - mouse.px;
+      mouse.vy = mouse.y - mouse.py;
+      mouse.speed = Math.hypot(mouse.vx, mouse.vy);
+      mouse.energy = Math.min(1, mouse.energy + mouse.speed * 0.018);
+    };
+
+    const handlePointerDown = (e: MouseEvent | PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pulses.push({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        r: 0,
+        a: 1,
+      });
+      mouse.energy = 1;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerdown', handlePointerDown);
+
+    const noise = (x: number) => {
+      return (
+        Math.sin(x * 1.71 + t * 0.0008) * 0.5 +
+        Math.sin(x * 0.73 - t * 0.0011) * 0.3 +
+        Math.sin(x * 3.13 + t * 0.0017) * 0.2
+      );
+    };
+
+    const renderFrame = () => {
+      t++;
+      ctx.clearRect(0, 0, W, H);
+
+      // Visible full-width baseline line at 50vh (bottom of canvas)
+      const base = H - 2;
+      ctx.strokeStyle = 'rgba(229, 229, 229, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, base + 0.5);
+      ctx.lineTo(W, base + 0.5);
+      ctx.stroke();
+
+      const agitation = Math.min(1, mouse.energy);
+      const targetX = mouse.x;
+      const idle = mouse.speed < 0.15;
+      const idleFade = idle
+        ? Math.max(0, 1 - (performance.now() - (mouse.lastMove || performance.now())) / 2400)
+        : 1;
+
+      // Entrance ignition wave
+      const now = performance.now();
+      const introElapsed = now - introStart;
+      const introActive = introElapsed < introDuration + 500;
+      const waveFront = (introElapsed / introDuration) * (W * 0.7 + 260);
+
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const dx = c.x - targetX;
+        const dist = Math.abs(dx);
+
+        if (introActive && !c.ignited) {
+          const distFromOrigin = Math.abs(c.x - introOrigin) + Math.sin(c.seed) * 22;
+          if (waveFront >= distFromOrigin) {
+            c.ignited = true;
+            c.ignitedAt = now;
+            const falloff = Math.exp(-(distFromOrigin * distFromOrigin) / (2 * Math.pow(W * 0.4, 2)));
+            c.v += 5 + falloff * 30;
+          }
+        }
+
+        // Gaussian cursor influence + secondary lobe
+        const main = Math.exp(-(dx * dx) / (2 * Math.pow(38 + agitation * 28, 2)));
+        const side = Math.exp(-Math.pow((dist - 62) / 40, 2)) * 0.24;
+
+        // Fluid noise and ripple
+        const n = noise(c.x * 0.018 + c.seed) * (0.18 + agitation * 0.55);
+        const ripple = Math.sin(c.x * 0.045 - t * 0.035 + Math.abs(dx) * 0.012) * agitation * 0.12;
+
+        let target = (main + side) * (H * 0.38) * (0.78 + n + ripple);
+        target *= 0.92 + 0.08 * Math.sin(c.phase + t * 0.018);
+        target *= idleFade;
+        if (introActive && !c.ignited) target = 0;
+
+        // Shockwaves from click
+        for (let j = 0; j < pulses.length; j++) {
+          const p = pulses[j];
+          const pd = Math.abs(c.x - p.x);
+          const wave = Math.exp(-Math.pow((pd - p.r) / 30, 2));
+          target += wave * H * 0.35 * p.a;
+        }
+
+        // Spring acceleration and damping
+        const spring = (target - c.h) * 0.075;
+        c.v += spring;
+        c.v *= 0.82 - agitation * 0.035;
+        c.h += c.v;
+
+        // Turbulence on high agility
+        if (agitation > 0.45) {
+          c.h += Math.sin(t * 0.12 + c.seed) * agitation * 1.2;
+        }
+
+        // Column rendering
+        const dot = 3;
+        const gap = 4;
+        const levels = Math.max(0, Math.floor(c.h / (dot + gap)));
+
+        for (let row = 0; row < levels; row++) {
+          const y = base - row * (dot + gap) - dot;
+          if (y < 4) break;
+
+          const local = Math.max(0, 1 - row / Math.max(1, levels));
+          const columnPulse = 0.92 + 0.08 * Math.sin(c.seed * 2.1 + t * 0.012);
+          const alpha = (0.34 + local * 0.46) * columnPulse;
+
+          // Color gradient #FF0000 -> #FF3737
+          const g = Math.round(55 * (1 - local));
+          const b = g;
+
+          // White-hot spark on ignition
+          const sinceIgnite = now - c.ignitedAt;
+          const spark = c.ignitedAt ? Math.max(0, 1 - sinceIgnite / 350) : 0;
+          const rr = Math.round(255);
+          const gg = Math.round(g + (255 - g) * spark);
+          const bb = Math.round(b + (255 - b) * spark);
+
+          ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha})`;
+          ctx.fillRect(Math.round(c.x), Math.round(y), dot, dot);
+        }
+      }
+
+      // Render shockwave pulse rings
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i];
+        p.r += 7 + agitation * 8;
+        p.a *= 0.965;
+        if (p.a < 0.025) {
+          pulses.splice(i, 1);
+          continue;
+        }
+
+        ctx.strokeStyle = `rgba(255, 60, 60, ${p.a * 0.25})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, base, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Idle decay
+      mouse.energy *= idle ? 0.9 : 0.94;
+      mouse.speed *= 0.78;
+
+      animId = requestAnimationFrame(renderFrame);
+    };
+
+    animId = requestAnimationFrame(renderFrame);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, []);
+
+  return (
+    <div className="relative w-full h-full select-none pointer-events-auto">
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full block"
+      />
+    </div>
+  );
+};

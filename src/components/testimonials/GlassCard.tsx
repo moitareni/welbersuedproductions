@@ -1,0 +1,113 @@
+import React from 'react';
+import { Testimonial } from '../../types';
+
+export const PalhetaIcon: React.FC<{ className?: string }> = ({
+  className = 'w-3.5 h-3.5 text-brand-red',
+}) => (
+  <svg
+    viewBox="0 0 1489.33 1361.66"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M1284.34,367.93c-160.33,0-290.3-129.97-290.3-290.3,0-26.89,3.67-52.92,10.51-77.63H484.63c6.84,24.71,10.51,50.74,10.51,77.63,0,160.33-129.97,290.3-290.3,290.3-79.95,0-152.34-32.32-204.84-84.6,2.3,39.72,13.73,80.04,35.82,118.3l476.98,826.16c103.06,178.5,360.7,178.5,463.76,0l476.98-826.16c22.12-38.31,33.5-78.67,35.78-118.45-52.51,52.37-124.97,84.75-204.99,84.75Z" />
+  </svg>
+);
+
+export const RedDotsIcon: React.FC<{ className?: string }> = ({
+  className = 'w-5 h-3 text-brand-red',
+}) => (
+  <svg
+    viewBox="0 0 26 15"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M23.1111 9C21.5156 9 20.2222 10.3431 20.2222 12C20.2222 13.6569 21.5156 15 23.1111 15C24.7066 15 26 13.6569 26 12C26 10.3431 24.7066 9 23.1111 9Z" />
+    <path d="M23.1111 8.9713e-07C21.5156 9.66871e-07 20.2222 1.34315 20.2222 3C20.2222 4.65685 21.5156 6 23.1111 6C24.7066 6 26 4.65685 26 3C26 1.34315 24.7066 -1.26285e-07 23.1111 8.9713e-07Z" />
+    <path d="M12.5185 1.36015e-06C10.923 1.42989e-06 9.62963 1.34315 9.62963 3C9.62963 4.65685 10.923 6 12.5185 6C14.114 6 15.4074 4.65685 15.4074 3C15.4074 1.34315 14.114 3.36731e-07 12.5185 1.36015e-06Z" />
+    <path d="M2.88889 1.78107e-06C1.2934 1.85081e-06 -6.66701e-07 1.34315 -5.24537e-07 3C-3.82372e-07 4.65686 1.2934 6 2.88889 6C4.48438 6 5.77778 4.65686 5.77778 3C5.77778 1.34315 4.48438 7.57656e-07 2.88889 1.78107e-06Z" />
+    <path d="M12.5185 9C10.923 9 9.62963 10.3431 9.62963 12C9.62963 13.6569 10.923 15 12.5185 15C14.114 15 15.4074 13.6569 15.4074 12C15.4074 10.3431 14.114 9 12.5185 9Z" />
+    <path d="M2.88889 9C1.2934 9 1.05533e-07 10.3431 2.47698e-07 12C3.89862e-07 13.6569 1.2934 15 2.88889 15C4.48438 15 5.77778 13.6569 5.77778 12C5.77778 10.3431 4.48438 9 2.88889 9Z" />
+  </svg>
+);
+
+interface GlassCardProps {
+  testimonial: Testimonial;
+  variant?: 'wide' | 'compact';
+  className?: string;
+}
+
+export const GlassCard: React.FC<GlassCardProps> = ({
+  testimonial,
+  variant = 'wide',
+  className = '',
+}) => {
+  const isWide = variant === 'wide';
+
+  return (
+    <div
+      className={`glass-card rounded-[16px] sm:rounded-[20px] p-5 sm:p-6 md:p-7 relative overflow-hidden transition-all duration-300 flex flex-col justify-between hover:border-white/25 ${className}`}
+    >
+      {/* Top subtle highlight line */}
+      <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+
+      {/* Quote Block with Red Left Accent Line */}
+      <div>
+        <div className="border-l-2 border-brand-red pl-3.5 sm:pl-4">
+          <p
+            className={`text-platinum font-normal uppercase tracking-wide leading-[1.38] ${
+              isWide
+                ? 'text-xs sm:text-[13px] md:text-sm'
+                : 'text-xs sm:text-[13px]'
+            }`}
+          >
+            {testimonial.quote}
+          </p>
+        </div>
+
+        {/* 5 Palhetas (Guitar Picks) Rating */}
+        <div className="flex items-center gap-1 sm:gap-1.5 mt-3.5 mb-4 text-brand-red">
+          {[...Array(testimonial.rating)].map((_, i) => (
+            <PalhetaIcon
+              key={i}
+              className={isWide ? 'w-3.5 h-3.5 text-brand-red' : 'w-3 h-3 text-brand-red'}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div>
+        <div className="w-full h-px bg-white/[0.08] mb-3.5 sm:mb-4" />
+
+        {/* Footer: Author, Role & Red Dotted Graphic Element */}
+        {isWide ? (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <RedDotsIcon className="w-5 h-3 text-brand-red shrink-0" />
+              <span className="font-normal text-platinum text-[11px] sm:text-[11.5px] uppercase tracking-wider">
+                {testimonial.author}
+              </span>
+            </div>
+            <span className="text-platinum/50 text-[10.5px] sm:text-[11px] font-light uppercase tracking-wider shrink-0">
+              {testimonial.role} {testimonial.band && `• ${testimonial.band}`}
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-start gap-2.5">
+            <RedDotsIcon className="w-5 h-3 text-brand-red shrink-0 mt-0.5" />
+            <div>
+              <span className="font-normal text-platinum text-[11px] sm:text-[11.5px] uppercase tracking-wider block leading-tight">
+                {testimonial.author}
+              </span>
+              <span className="text-platinum/50 text-[10px] sm:text-[10.5px] font-light uppercase tracking-wider block mt-1 leading-tight">
+                {testimonial.role} {testimonial.band && `• ${testimonial.band}`}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
