@@ -8,6 +8,7 @@ export interface Track {
   duration: number; // in seconds
   formattedDuration: string;
   spotifyUrl: string;
+  services: string[];
 }
 
 export interface Testimonial {

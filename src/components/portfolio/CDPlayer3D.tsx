@@ -6,9 +6,10 @@ import { CDCaseAnimator } from './CDCaseAnimator';
 const Model: React.FC<{
   isPlaying: boolean;
   coverUrl: string;
+  onTransitionStart?: () => void;
   onTransitionEnd: () => void;
   onAnimatorReady?: (animator: CDCaseAnimator) => void;
-}> = ({ isPlaying, coverUrl, onTransitionEnd, onAnimatorReady }) => {
+}> = ({ isPlaying, coverUrl, onTransitionStart, onTransitionEnd, onAnimatorReady }) => {
   const gltf = useGLTF('/assets/cd-3d/scene-draco.gltf');
   const animatorRef = useRef<CDCaseAnimator | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -56,6 +57,7 @@ const Model: React.FC<{
 
     const performTransition = async () => {
       setIsTransitioning(true);
+      if (onTransitionStart) onTransitionStart();
       previousCoverRef.current = coverUrl;
       
       await animator.transitionToNext(coverUrl);
@@ -70,7 +72,7 @@ const Model: React.FC<{
     };
 
     performTransition();
-  }, [coverUrl, isPlaying, onTransitionEnd]);
+  }, [coverUrl, isPlaying, onTransitionEnd, onTransitionStart]);
 
   return (
     <Center>
@@ -86,7 +88,10 @@ const Model: React.FC<{
 // Preload the 3D model
 useGLTF.preload('/assets/cd-3d/scene-draco.gltf');
 
-export const CDPlayer3D: React.FC = () => {
+export const CDPlayer3D: React.FC<{
+  onTransitionStart?: () => void;
+  onTransitionEnd?: () => void;
+}> = ({ onTransitionStart, onTransitionEnd }) => {
   const { isPlaying, currentTrack } = useAudio();
   
   return (
@@ -100,7 +105,10 @@ export const CDPlayer3D: React.FC = () => {
         <Model 
           isPlaying={isPlaying} 
           coverUrl={currentTrack.coverUrl} 
-          onTransitionEnd={() => {}} 
+          onTransitionStart={onTransitionStart}
+          onTransitionEnd={() => {
+            if (onTransitionEnd) onTransitionEnd();
+          }} 
         />
 
         <Environment preset="studio" />

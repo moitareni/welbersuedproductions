@@ -83,7 +83,7 @@ export const App: React.FC = () => {
               <div className="relative w-full">
                 <HeroSection />
               </div>
-              <AboutSection />
+              <AboutSection isReady={isSmootherReady} />
               <div className="relative w-full">
                 <PortfolioSection />
                 {/* Ambient Red Glow between Portfolio Player and Testimonials 3D Room (Unclipped) */}

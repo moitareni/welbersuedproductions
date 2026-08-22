@@ -1,31 +1,84 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react';
 import { AudioContextType, Track } from '../types';
 import { TRACKS } from '../data/tracks';
-import { musicEngine } from '../utils/audioSynth';
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
 
 export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-  const [currentTime, setCurrentTime] = useState(116); // starting at realistic 1:56 from design
-  const timerRef = useRef<number | null>(null);
-
+  const [currentTime, setCurrentTime] = useState(0);
+  
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  
   const currentTrack = useMemo(() => TRACKS[currentTrackIndex], [currentTrackIndex]);
+
+  // Initialize audio element
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.addEventListener('timeupdate', () => {
+        setCurrentTime(audioRef.current?.currentTime || 0);
+      });
+      // Need a stable reference to nextTrack to avoid stale closures if bound directly here,
+      // so we use a ref or an event listener that calls a ref to the latest nextTrack
+    }
+    
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
+    };
+  }, []);
+
+  // Handle track ended event safely with latest state
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    
+    const handleEnded = () => {
+      const nextIndex = (currentTrackIndex + 1) % TRACKS.length;
+      playTrack(nextIndex);
+    };
+
+    audio.addEventListener('ended', handleEnded);
+    return () => {
+      audio.removeEventListener('ended', handleEnded);
+    };
+  }, [currentTrackIndex]);
+
+  // Update audio source when track changes if it wasn't done forcefully
+  useEffect(() => {
+    if (audioRef.current && currentTrack.audioUrl && audioRef.current.src !== currentTrack.audioUrl) {
+      audioRef.current.src = currentTrack.audioUrl;
+      audioRef.current.load();
+      setCurrentTime(0);
+    }
+  }, [currentTrack]);
 
   const playTrack = (index?: number) => {
     const targetIndex = typeof index === 'number' ? index : currentTrackIndex;
+    
     if (typeof index === 'number' && index !== currentTrackIndex) {
-      setCurrentTrackIndex(index);
-      musicEngine.switchTrack(index);
+      setCurrentTrackIndex(targetIndex);
+      setIsPlaying(true);
+      if (audioRef.current && TRACKS[targetIndex].audioUrl) {
+        audioRef.current.src = TRACKS[targetIndex].audioUrl!;
+        audioRef.current.play().catch(e => console.error(e));
+      }
     } else {
-      musicEngine.play(targetIndex);
+      if (audioRef.current) {
+        audioRef.current.play().catch(e => console.error(e));
+      }
+      setIsPlaying(true);
     }
-    setIsPlaying(true);
   };
 
   const pauseTrack = () => {
-    musicEngine.pause();
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
     setIsPlaying(false);
   };
 
@@ -39,47 +92,20 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const nextTrack = () => {
     const nextIndex = (currentTrackIndex + 1) % TRACKS.length;
-    setCurrentTrackIndex(nextIndex);
-    musicEngine.switchTrack(nextIndex);
-    if (!isPlaying) {
-      setIsPlaying(true);
-      musicEngine.play(nextIndex);
-    }
+    playTrack(nextIndex);
   };
 
   const prevTrack = () => {
     const prevIndex = (currentTrackIndex - 1 + TRACKS.length) % TRACKS.length;
-    setCurrentTrackIndex(prevIndex);
-    musicEngine.switchTrack(prevIndex);
-    if (!isPlaying) {
-      setIsPlaying(true);
-      musicEngine.play(prevIndex);
-    }
+    playTrack(prevIndex);
   };
 
   const seek = (time: number) => {
-    setCurrentTime(time);
-  };
-
-  // Timer simulation for track duration
-  useEffect(() => {
-    if (isPlaying) {
-      timerRef.current = window.setInterval(() => {
-        setCurrentTime((prev) => {
-          if (prev >= currentTrack.duration) {
-            nextTrack();
-            return 0;
-          }
-          return prev + 1;
-        });
-      }, 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
+    if (audioRef.current) {
+      audioRef.current.currentTime = time;
+      setCurrentTime(time);
     }
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [isPlaying, currentTrack.duration]);
+  };
 
   const value = {
     isPlaying,
@@ -93,7 +119,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     nextTrack,
     prevTrack,
     seek,
-    analyserNode: musicEngine.getAnalyser(),
+    analyserNode: null,
     audioFrequencyData: null,
   };
 
