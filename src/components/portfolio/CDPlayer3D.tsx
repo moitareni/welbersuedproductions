@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { useGLTF, Environment, ContactShadows, Center } from '@react-three/drei';
+import { useGLTF, Environment, Center, View, PerspectiveCamera } from '@react-three/drei';
 import { useAudio } from '../../context/AudioContext';
 import { CDCaseAnimator } from './CDCaseAnimator';
 
@@ -10,7 +9,7 @@ const Model: React.FC<{
   onTransitionEnd: () => void;
   onAnimatorReady?: (animator: CDCaseAnimator) => void;
 }> = ({ isPlaying, coverUrl, onTransitionEnd, onAnimatorReady }) => {
-  const gltf = useGLTF('/assets/cd-3d/scene.gltf');
+  const gltf = useGLTF('/assets/cd-3d/scene-draco.gltf');
   const animatorRef = useRef<CDCaseAnimator | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const previousCoverRef = useRef<string>(coverUrl);
@@ -85,17 +84,15 @@ const Model: React.FC<{
 };
 
 // Preload the 3D model
-useGLTF.preload('/assets/cd-3d/scene.gltf');
+useGLTF.preload('/assets/cd-3d/scene-draco.gltf');
 
 export const CDPlayer3D: React.FC = () => {
   const { isPlaying, currentTrack } = useAudio();
   
   return (
     <div className="w-full h-full">
-      <Canvas
-        camera={{ position: [0, 0, 4.5], fov: 45 }}
-        dpr={[1, 2]}
-      >
+      <View className="w-full h-full">
+        <PerspectiveCamera makeDefault position={[0, 0, 4.5]} fov={45} />
         <ambientLight intensity={1.2} />
         <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
         <pointLight position={[-10, -10, -10]} intensity={0.5} />
@@ -108,14 +105,7 @@ export const CDPlayer3D: React.FC = () => {
 
         <Environment preset="studio" />
         
-        <ContactShadows 
-          position={[0, -1.4, 0]} 
-          opacity={0.4} 
-          scale={10} 
-          blur={2.5} 
-          far={4} 
-        />
-      </Canvas>
+      </View>
     </div>
   );
 };

@@ -54,7 +54,7 @@ export const PerspectiveImage: React.FC = () => {
         className="preserve-3d relative overflow-hidden bg-onyx-300 rounded-2xl:rounded-[20px]"
       >
         <img
-          src="/assets/welber-studio-photo.png"
+          src="/assets/welber-studio-photo.webp"
           alt="Welber Sued no estúdio de mixagem e masterização"
           className="w-full h-auto object-cover max-h-145 select-none"
           loading="lazy"

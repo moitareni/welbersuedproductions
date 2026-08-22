@@ -134,13 +134,19 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
       </div>
 
       {/* Decorative Dotted Texture Background */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-40 z-0 bg-repeat bg-center bg-[url('/assets/DOT-VECTOR-TESTIMONIAL-SECTION.svg')] bg-fill"
-      />
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <img
+          src="/assets/pontilhado-testimonials.webp"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-contain object-center select-none"
+        />
+      </div>
 
       {/* Red Luminous Glow at Bottom Left */}
       <div
-        className="absolute -bottom-1/4 -left-1/4 w-[70vw] h-[70vw] max-w-250 max-h-250 bg-brand-red/10 rounded-full blur-[300px] pointer-events-none z-5"
+        className="absolute -bottom-90 -left-100 w-200 md:w-300 h-200 md:h-300 rounded-full pointer-events-none z-5"
+        style={{ background: 'radial-gradient(circle at center, rgba(255,0,0,0.12) 0%, transparent 65%)' }}
         aria-hidden="true"
       />
 

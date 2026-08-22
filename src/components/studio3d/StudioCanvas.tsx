@@ -1,9 +1,7 @@
 import React, { Suspense, useState, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Preload } from '@react-three/drei';
-import * as THREE from 'three';
-import { StudioModel } from './StudioModel';
+import { Preload, View, PerspectiveCamera } from '@react-three/drei';
 import { StudioFallback } from './StudioFallback';
+import { StudioModel } from './StudioModel';
 
 interface StudioCanvasProps {
   scrollProgressRef: React.MutableRefObject<number>;
@@ -31,22 +29,13 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({ scrollProgressRef })
 
   return (
     <div className="w-full h-full relative pointer-events-none">
-      <Canvas
-        dpr={[1, 2]}
-        shadows
-        camera={{ position: [0, 0, 5.2], fov: 40 }}
-        gl={{
-          antialias: true,
-          alpha: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.15,
-        }}
-      >
+      <View className="w-full h-full">
+        <PerspectiveCamera makeDefault position={[0, 0, 5.2]} fov={40} />
         <Suspense fallback={null}>
           <StudioModel scrollProgressRef={scrollProgressRef} />
           <Preload all />
         </Suspense>
-      </Canvas>
+      </View>
     </div>
   );
 };

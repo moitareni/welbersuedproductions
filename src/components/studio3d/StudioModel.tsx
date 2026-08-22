@@ -9,16 +9,16 @@ import * as THREE from 'three';
 export const STUDIO_3D_CONFIG = {
   // Estado Inicial (Depoimentos - Início do scroll)
   initial: {
-    position: [-1.8, -0.2, -1] as [number, number, number], // [X, Y, Z]
+    position: [-1.8, -0.2, -2] as [number, number, number], // [X, Y, Z]
     rotation: [0, 1.2, 0] as [number, number, number],     // [rotX, rotY, rotZ] ~45deg
-    scale: 0.88,
+    scale: 1,
   },
 
   // Estado Final (Conclusão - Fim do scroll)
   final: {
-    position: [-0.8, -0.05, 3.8] as [number, number, number], // [X, Y, Z]
+    position: [-1, -0.05, 3.8] as [number, number, number], // [X, Y, Z]
     rotation: [0.1, 1.9, 0] as [number, number, number],      // [rotX, rotY, rotZ]
-    scale: 1.05,
+    scale: 2,
   },
 
   // Ajustes para Mobile (Telas pequenas)
@@ -52,7 +52,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
     spot.target.position.set(0.75, -1.25, 0.18);
     spot.angle = 0.62;
     spot.penumbra = 0.7;
-    spot.distance = 7.0;
     spot.decay = 1.5;
     spot.castShadow = true;
     spot.shadow.mapSize.set(1024, 1024);
@@ -285,16 +284,16 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
-    
+
     // Valor alvo recebido do ScrollTrigger
     const targetProgress = Math.min(Math.max(scrollProgressRef.current || 0, 0), 1);
-    
+
     // Amortecimento (damp) extra para deixar o 3D "mais deslizante e fluido"
     // Um valor de lambda menor (ex: 3.5) aumenta a inércia, deixando mais deslizante
     currentProgress.current = THREE.MathUtils.damp(
       currentProgress.current,
       targetProgress,
-      3.5, 
+      3.5,
       delta
     );
 
@@ -356,7 +355,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
         position={[0.75, -1.18, 0.22]}
         color="#ff9e3b"
         intensity={8.5}
-        distance={2.6}
         decay={2}
       />
 
@@ -365,7 +363,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
         position={[0.68, 0.38, 0.38]}
         color="#ff8818"
         intensity={4.2}
-        distance={2.4}
         decay={2}
       />
 
@@ -377,7 +374,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
         position={[-0.72, 0.05, 0.38]}
         color="#00f0ff"
         intensity={6.5}
-        distance={3.0}
         decay={2}
       />
 
@@ -386,7 +382,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
         position={[-0.55, -0.22, 0.42]}
         color="#d946ef"
         intensity={6}
-        distance={2.5}
         decay={2}
       />
 
@@ -395,7 +390,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
         position={[-1.0, -0.65, 0.65]}
         color="#38bdf8"
         intensity={3.2}
-        distance={3.4}
         decay={2}
       />
 
@@ -404,7 +398,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
         position={[-1.15, -0.1, 0.2]}
         color="#818cf8"
         intensity={2.4}
-        distance={2.4}
         decay={2}
       />
 

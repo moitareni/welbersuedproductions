@@ -41,7 +41,7 @@ export const PortfolioSection: React.FC = () => {
     >
       {/* Subtle Ambient Red Glow in Background Center */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-brand-red/15 blur-[220px] pointer-events-none z-0"
+        // className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-brand-red/15 pointer-events-none z-0"
         aria-hidden="true"
       />
 
@@ -52,10 +52,9 @@ export const PortfolioSection: React.FC = () => {
           src="/assets/SUN-GRAPHIC-ELEMENT.svg"
           alt=""
           aria-hidden="true"
-          className="w-[110vw] md:w-[75vw] max-w-200 select-none mix-blend-multiply"
+          className="w-[110vw] md:w-[75vw] max-w-200 select-none opacity-40"
           style={{
-            mixBlendMode: 'multiply',
-            filter: 'brightness(0.6) sepia(1) hue-rotate(-50deg) saturate(12)'
+            willChange: 'transform'
           }}
         />
       </div>
@@ -63,10 +62,10 @@ export const PortfolioSection: React.FC = () => {
       {/* Background Dotted Graphic Pattern - Positioned at bottom fitting the screen naturally */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0">
         <img
-          src="/assets/DOT-VECTOR-PORTFOLIO-SECTION.svg"
+          src="/assets/pontilhado-portfolio.webp"
           alt=""
           aria-hidden="true"
-          className="w-[88%] h-auto object-cover object-bottom opacity-90 select-none"
+          className="w-full h-full object-contain object-center select-none"
         />
       </div>
 
@@ -98,7 +97,7 @@ export const PortfolioSection: React.FC = () => {
           {/* Left Column (cols 1-4): Track Info, Buttons, List - aligned to first column with text-left */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-4 flex flex-col items-start text-left order-1 lg:order-1 relative z-20">
             {/* Title Container: Bottom-anchored with fixed height so title grows UPWARDS when multi-line without shifting buttons */}
-            <div className="h-[140px] sm:h-[150px] lg:h-[160px] xl:h-[170px] flex flex-col justify-end mb-5 lg:mb-6 w-full">
+            <div className="h-35 sm:h-37.5 lg:h-40 xl:h-42.5 flex flex-col justify-end mb-5 lg:mb-6 w-full">
               {currentTrack.artist && (
                 <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-platinum/50 font-normal mb-1.5 block">
                   {currentTrack.artist}
@@ -171,7 +170,7 @@ export const PortfolioSection: React.FC = () => {
                       className={`w-3 h-3 transition-opacity duration-300 shrink-0 ${isActive ? 'opacity-100' : 'opacity-40'
                         }`}
                     />
-                    <span className="text-[10px] uppercase tracking-[0.1em]">{track.title}</span>
+                    <span className="text-[10px] uppercase tracking-widest">{track.title}</span>
                   </button>
                 );
               })}
@@ -179,8 +178,8 @@ export const PortfolioSection: React.FC = () => {
           </div>
 
           {/* Center Column (cols 5-9): 3D Player - centered vertically */}
-          <div className="col-span-12 lg:col-span-5 xl:col-span-5 h-[360px] sm:h-[450px] lg:h-[480px] flex items-center justify-center order-2 lg:order-2 relative z-10 -mx-6 lg:mx-0">
-            <CDPlayer3D />
+          <div className="col-span-12 lg:col-span-5 xl:col-span-5 h-90 sm:h-112.5 lg:h-120 flex items-center justify-center order-2 lg:order-2 relative z-10 -mx-6 lg:mx-0">
+            {/* <CDPlayer3D /> */}
           </div>
 
           {/* Right Column (cols 10-12): Services Hollow Text - aligned to center vertical line */}

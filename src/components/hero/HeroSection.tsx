@@ -83,10 +83,10 @@ export const HeroSection: React.FC = () => {
         {/* Dotted Pattern band - starting right below the line */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <img
-            src="/assets/DOT-VECTOR-HERO-SECTION.svg"
+            src="/assets/pontilhado-hero.webp"
             alt=""
             aria-hidden="true"
-            className="w-full h-full object-cover object-top opacity-50"
+            className="w-full h-full object-cover object-top"
           />
         </div>
 
