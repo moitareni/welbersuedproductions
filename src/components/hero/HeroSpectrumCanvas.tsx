@@ -163,16 +163,22 @@ export const HeroSpectrumCanvas: React.FC = () => {
         }
 
         // Gaussian cursor influence + secondary lobe
-        const main = Math.exp(-(dx * dx) / (2 * Math.pow(38 + agitation * 28, 2)));
-        const side = Math.exp(-Math.pow((dist - 62) / 40, 2)) * 0.24;
+        const main = Math.exp(-(dx * dx) / (2 * Math.pow(38 + agitation * 32, 2)));
+        const side = Math.exp(-Math.pow((dist - 56) / 38, 2)) * 0.28;
 
         // Fluid noise and ripple
-        const n = noise(c.x * 0.018 + c.seed) * (0.18 + agitation * 0.55);
-        const ripple = Math.sin(c.x * 0.045 - t * 0.035 + Math.abs(dx) * 0.012) * agitation * 0.12;
+        const n = noise(c.x * 0.018 + c.seed) * (0.2 + agitation * 0.6);
+        const ripple = Math.sin(c.x * 0.045 - t * 0.035 + Math.abs(dx) * 0.012) * agitation * 0.14;
 
-        let target = (main + side) * (H * 0.38) * (0.78 + n + ripple);
+        // Ambient musical equalizer baseline (so there's always a subtle audio wave presence)
+        const ambientHarmonic =
+          (Math.sin(c.x * 0.014 + t * 0.022) * 0.5 + 0.5) *
+          (Math.cos(c.x * 0.008 - t * 0.015 + c.seed * 0.1) * 0.5 + 0.5);
+        const ambientTarget = ambientHarmonic * (H * 0.12);
+
+        let dynamicTarget = (main + side) * (H * 0.44) * (0.8 + n + ripple) * idleFade;
+        let target = Math.max(dynamicTarget, ambientTarget);
         target *= 0.92 + 0.08 * Math.sin(c.phase + t * 0.018);
-        target *= idleFade;
         if (introActive && !c.ignited) target = 0;
 
         // Shockwaves from click

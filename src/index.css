@@ -41,7 +41,6 @@ body {
   background-color: #0A090C;
   color: #F0EDEE;
   font-family: 'Geologica', sans-serif;
-  overflow-x: hidden;
 }
 
 /* Custom subtle scrollbar */
@@ -91,22 +90,22 @@ body {
 
 /* Custom Glassmorphism Effect */
 .glass-element {
-  /* Frost (Desfoque de fundo) */
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* Frost (Desfoque de fundo intenso) */
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
 
-  /* Light (-45° e 40% de intensidade) + Transparência */
+  /* Light (-45° e 40% de intensidade) + Transparência suave */
   background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.02) 100%);
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.01) 100%);
 
   /* Borda sutil de luz */
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.20);
 
   /* Depth & Refraction (Luz interna nas bordas e sombra de profundidade) */
   box-shadow:
     /* Brilho interno no canto superior esquerdo (-45°) */
-    inset 1px 1px 2px rgba(255, 255, 255, 0.3),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.25),
     /* Sombra interna para dar espessura ao vidro (Depth: 39) */
     inset -2px -2px 6px rgba(0, 0, 0, 0.15),
     /* Sombra projetada externa */
@@ -114,14 +113,14 @@ body {
 }
 
 .glass-element:hover {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.40);
 }
 
 .glass-element-active,
 .glass-element-active:hover {
   border-color: rgba(255, 0, 0, 0.65);
   box-shadow:
-    inset 1px 1px 2px rgba(255, 255, 255, 0.6),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.5),
     inset -2px -2px 6px rgba(0, 0, 0, 0.15),
     0 12px 30px rgba(0, 0, 0, 0.25),
     0 0 0 1px rgba(255, 0, 0, 0.25);
@@ -129,50 +128,82 @@ body {
 
 /* Glass Player — frosted bar with directional light border */
 .glass-player {
-  /* 1. Base translúcida (muito sutil) */
-  background: rgba(30, 30, 30, 0.15);
+  /* 1. Base translúcida com brilho leitoso jateado */
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 18, 22, 0.35);
 
-  /* 2. Frost (Desfoque) + Saturação para manter as cores de fundo vivas */
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  /* 2. Frozen Intenso + Saturação elevada */
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
 
   /* 3. Light (-45°) - Borda Iluminada Direcional */
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.30);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
 
   /* 4. Refraction & Depth (Volumetria) */
   box-shadow:
-    inset 1px 1px 2px rgba(255, 255, 255, 0.06),
-    inset -1px -1px 3px rgba(0, 0, 0, 0.1),
-    0 8px 32px rgba(0, 0, 0, 0.3);
+    inset 1px 1px 2px rgba(255, 255, 255, 0.20),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.2),
+    0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* Glass Testimonial Card — Same glass technique as .glass-player */
 .glass-card {
-  /* 1. Base translúcida sutil */
-  background: rgba(30, 30, 30, 0.22);
+  /* 1. Base preta translúcida (20% de opacidade) */
+  background: rgba(0, 0, 0, 0.1);
 
-  /* 2. Frost (Desfoque) + Saturação */
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  /* 2. Frozen Intenso + Saturação */
+  backdrop-filter: blur(60px) saturate(180%);
+  -webkit-backdrop-filter: blur(60px) saturate(180%);
 
   /* 3. Light (-45°) - Borda Iluminada Direcional */
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  border-left: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.20);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
 
   /* 4. Refraction & Depth (Volumetria) */
   box-shadow:
-    inset 1px 1px 2px rgba(255, 255, 255, 0.08),
-    inset -1px -1px 3px rgba(0, 0, 0, 0.15),
-    0 12px 36px rgba(0, 0, 0, 0.4);
+    inset 1px 1px 2px rgba(255, 255, 255, 0.20),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.2),
+    0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Glass Portfolio Track Card — Exact same glass technique as .glass-player */
+.glass-track-card {
+  /* 1. Base fosca jateada translúcida (Frosted milky sheen) */
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.025) 100%), rgba(18, 18, 22, 0.25);
+
+  /* 2. Frozen Intenso + Saturação */
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+
+  /* 3. Light (-45°) - Borda Iluminada Direcional */
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+
+  /* 4. Refraction & Depth (Volumetria) */
+  box-shadow:
+    inset 1px 1px 2px rgba(255, 255, 255, 0.25),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.2),
+    0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.glass-track-card-active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(28, 25, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border-left: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 1px 1px 3px rgba(255, 255, 255, 0.35),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.3),
+    0 25px 60px rgba(0, 0, 0, 0.85);
 }
 
 .glass-panel {
-  background: rgba(18, 18, 18, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(18, 18, 18, 0.40);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
@@ -219,51 +250,21 @@ body {
   perspective: 1000px;
 }
 
-.perspective-1500 {
-  perspective: 1500px;
+.backface-hidden {
+  backface-visibility: hidden;
 }
 
-
-/* Hero Secondary CTA — draw top/bottom borders on hover */
-.cta-draw {
-  position: relative;
+/* Custom Red ambient glows */
+.glow-ambient-red {
+  background: radial-gradient(circle, rgba(255, 0, 0, 0.15) 0%, rgba(255, 0, 0, 0) 70%);
 }
 
-.cta-draw::before,
-.cta-draw::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  height: 0.5px;
-  border-radius: 5px;
-  transform: scaleX(0);
-  pointer-events: none;
-  will-change: transform;
+.glow-ambient-subtle {
+  background: radial-gradient(circle, rgba(255, 0, 0, 0.08) 0%, rgba(255, 0, 0, 0) 70%);
 }
 
-.cta-draw::before {
-  top: 0;
-  transform-origin: right center;
-  background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.5) 16%);
-  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.cta-draw::after {
-  bottom: 0;
-  transform-origin: left center;
-  background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.5) 84%,
-      rgba(255, 255, 255, 0) 100%);
-  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.12s;
-}
-
-.cta-draw:hover::before {
-  transform: scaleX(1);
-}
-
-.cta-draw:hover::after {
-  transform: scaleX(1);
+/* Stroke text utility for hollow typography */
+.stroke-text {
+  -webkit-text-stroke: 1px rgba(240, 237, 238, 0.85);
+  color: transparent;
 }

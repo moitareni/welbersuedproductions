@@ -1,18 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '../../utils/gsapSetup';
 import { StudioCanvas } from '../studio3d/StudioCanvas';
 import { GlassCard } from './GlassCard';
 import { TESTIMONIALS } from '../../data/testimonials';
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface TestimonialsSectionProps {
   onOpenContact?: () => void;
+  isReady?: boolean;
 }
 
 export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   onOpenContact,
+  isReady = true,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scrollProgressRef = useRef<number>(0);
@@ -29,16 +28,19 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !isReady) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: '+=200%',
+          end: '+=240%',
           pin: true,
-          scrub: 1.2,
+          pinSpacing: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          scrub: 2.4,
           onUpdate: (self) => {
             scrollProgressRef.current = self.progress;
           },
@@ -60,34 +62,34 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
         },
         0.1
       )
-      .to(
-        card2Ref.current,
-        {
-          x: 220,
-          y: 60,
-          rotationZ: -12,
-          rotationY: 30,
-          scale: 0.7,
-          opacity: 0,
-          duration: 0.48,
-          ease: 'power2.in',
-        },
-        0.18
-      )
-      .to(
-        [card3Ref.current, quoteBadge2Ref.current],
-        {
-          x: 120,
-          y: 160,
-          rotationZ: 18,
-          rotationY: -20,
-          scale: 0.65,
-          opacity: 0,
-          duration: 0.5,
-          ease: 'power2.in',
-        },
-        0.26
-      );
+        .to(
+          card2Ref.current,
+          {
+            x: 220,
+            y: 60,
+            rotationZ: -12,
+            rotationY: 30,
+            scale: 0.7,
+            opacity: 0,
+            duration: 0.48,
+            ease: 'power2.in',
+          },
+          0.18
+        )
+        .to(
+          [card3Ref.current, quoteBadge2Ref.current],
+          {
+            x: 120,
+            y: 160,
+            rotationZ: 18,
+            rotationY: -20,
+            scale: 0.65,
+            opacity: 0,
+            duration: 0.5,
+            ease: 'power2.in',
+          },
+          0.26
+        );
 
       // 2. Conclusion Entrance - Staggered 3D Lines
       tl.fromTo(
@@ -98,65 +100,69 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
       );
 
       const lines = [titleLine1Ref.current, titleLine2Ref.current];
-      lines.forEach((line, idx) => {
-        if (line) {
-          tl.fromTo(
-            line,
-            {
-              y: 60,
-              rotateX: 35,
-              scale: 0.9,
-              opacity: 0,
-            },
-            {
-              y: 0,
-              rotateX: 0,
-              scale: 1,
-              opacity: 1,
-              duration: 0.4,
-              ease: 'power3.out',
-            },
-            0.6 + idx * 0.12
-          );
-        }
-      });
+      tl.fromTo(
+        lines,
+        {
+          y: 45,
+          opacity: 0,
+          rotationX: -25,
+        },
+        {
+          y: 0,
+          opacity: 1,
+          rotationX: 0,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: 'power3.out',
+        },
+        0.65
+      );
     }, container);
 
     return () => ctx.revert();
-  }, []);
+  }, [isReady]);
 
   return (
     <div
-      id="conclusion"
       ref={containerRef}
+      id="depoimentos"
       className="relative w-full h-screen bg-onyx-deep overflow-hidden select-none"
     >
-      {/* Background Vector Dots - Adjusted lower, more to the left, and larger */}
-      <div className="absolute top-[8%] sm:top-[12%] right-[-5%] lg:right-[5%] pointer-events-none opacity-45 flex justify-center overflow-hidden z-0">
-        <img
-          src="/assets/DOT-VECTOR-TESTIMONIAL-SECTION.svg"
-          alt=""
-          aria-hidden="true"
-          className="w-[110vw] max-w-[2100px] min-w-[1400px] h-auto object-contain select-none"
-        />
-      </div>
-
-      {/* 3D Studio Canvas Layer */}
-      <div className="absolute inset-0 w-full h-full z-10">
+      {/* 3D Studio Canvas: Permanent Full-Screen Layer */}
+      <div className="absolute inset-0 w-full h-full z-10 pointer-events-none">
         <StudioCanvas scrollProgressRef={scrollProgressRef} />
       </div>
 
-      {/* Foreground Content Container with 12-Column Grid */}
-      <div className="relative z-20 w-full h-full px-6 md:px-12 lg:px-16 flex items-center">
-        <div className="w-full grid grid-cols-12 gap-4 md:gap-6 lg:gap-8 items-center">
-          {/* Left area reserved for 3D Studio: cols 1-6 */}
-          <div className="hidden lg:block lg:col-span-5 xl:col-span-6 pointer-events-none" />
+      {/* Decorative Dotted Texture Background */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-40 z-0 bg-repeat bg-center bg-[url('/assets/DOT-VECTOR-TESTIMONIAL-SECTION.svg')] bg-fill"
+      />
 
-          {/* Right area: Testimonial Cards / Conclusion State: cols 7-12 */}
-          <div className="col-span-12 lg:col-span-7 xl:col-span-6 flex justify-center lg:justify-end relative">
-            {/* State A: Testimonials Cards Group (Positioned Right matching Figma) */}
-            <div className="relative w-full max-w-[560px] lg:max-w-[620px] preserve-3d">
-              {/* Floating Top-Left Decorative Quote Circle Badge */}
+      {/* Red Luminous Glow at Bottom Left */}
+      <div
+        className="absolute -bottom-1/4 -left-1/4 w-[70vw] h-[70vw] max-w-250 max-h-250 bg-brand-red/10 rounded-full blur-[300px] pointer-events-none z-5"
+        aria-hidden="true"
+      />
+
+      {/* Atmospheric Vignette Overlay to enhance contrast */}
+      <div
+        className="absolute inset-0 pointer-events-none z-15 bg-radial from-transparent via-onyx-deep/30 to-onyx-deep/90"
+        aria-hidden="true"
+      />
+
+      {/* Main 12-Column Responsive Layout */}
+      <div className="relative z-20 w-full h-full px-6 md:px-12 lg:px-16 flex flex-col justify-center">
+        <div className="grid grid-cols-12 gap-4 md:gap-6 lg:gap-8 h-full items-center">
+          {/* Left / Center: Left 3D Area is intentionally clear on desktop to spotlight the 3D room */}
+          <div className="col-span-12 lg:col-span-6 h-full flex items-center justify-center pointer-events-none">
+            {/* Space intentionally kept clear for the 3D studio model */}
+          </div>
+
+          {/* Right Column: Dynamic Stage Container */}
+          <div className="col-span-12 lg:col-span-6 flex flex-col justify-center items-end relative min-h-[500px] sm:min-h-[560px]">
+            {/* State A: Testimonials Grid (Fades & scatters out smoothly on scroll) */}
+            <div className="w-full max-w-xl flex flex-col relative z-20 preserve-3d">
+              {/* Top-Left Floating Quote Badge */}
               <div
                 ref={quoteBadge1Ref}
                 className="absolute -top-5 -left-5 sm:-top-6 sm:-left-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/[0.15] shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full flex items-center justify-center z-30 pointer-events-none"
@@ -165,13 +171,13 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="w-5 h-5 sm:w-6 sm:h-6 text-platinum rotate-180 -translate-y-px"
+                  className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-[2px]"
                 >
-                  <path d="M19.417 6.679C20.447 7.773 21 9 21 10.989c0 3.5-2.457 6.637-6.03 8.188l-.893-1.378c3.335-1.804 3.987-4.145 4.247-5.621-.537.278-1.24.375-1.929.311-1.804-.167-3.226-1.648-3.226-3.489a3.5 3.5 0 013.5-3.5c1.073 0 2.099.49 2.748 1.179zm-10 0C10.447 7.773 11 9 11 10.989c0 3.5-2.457 6.637-6.03 8.188l-.893-1.378c3.335-1.804 3.987-4.145 4.247-5.621-.537.278-1.24.375-1.929.311-1.804-.167-3.226-1.648-3.226-3.489a3.5 3.5 0 013.5-3.5c1.073 0 2.099.49 2.748 1.179z" />
+                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                 </svg>
               </div>
 
-              {/* Floating Bottom-Right Decorative Quote Circle Badge */}
+              {/* Bottom-Right Floating Quote Badge */}
               <div
                 ref={quoteBadge2Ref}
                 className="absolute -bottom-5 -right-5 sm:-bottom-6 sm:-right-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/[0.15] shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full flex items-center justify-center z-30 pointer-events-none"
@@ -186,21 +192,21 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                 </svg>
               </div>
 
-              {/* Top Wide Card (Renison Moita) */}
-              <div ref={card1Ref} className="preserve-3d mb-3.5 sm:mb-4">
+              {/* Top Wide Card (Renison Moita) - Initial opacity-85 for subtle translucent glass look */}
+              <div ref={card1Ref} className="preserve-3d mb-3.5 sm:mb-4 opacity-85">
                 <GlassCard testimonial={TESTIMONIALS[0]} variant="wide" />
               </div>
 
-              {/* Bottom 2 Columns Grid (Luis Tiago & Eduardo Xavier) */}
+              {/* Bottom 2 Columns Grid (Luis Tiago & Eduardo Xavier) - Initial opacity-85 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 preserve-3d">
-                <div ref={card2Ref} className="preserve-3d h-full">
+                <div ref={card2Ref} className="preserve-3d h-full opacity-85">
                   <GlassCard
                     testimonial={TESTIMONIALS[1]}
                     variant="compact"
                     className="h-full"
                   />
                 </div>
-                <div ref={card3Ref} className="preserve-3d h-full">
+                <div ref={card3Ref} className="preserve-3d h-full opacity-85">
                   <GlassCard
                     testimonial={TESTIMONIALS[2]}
                     variant="compact"
