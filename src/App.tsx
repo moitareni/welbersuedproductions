@@ -50,11 +50,6 @@ export const App: React.FC = () => {
             <main className="w-full relative">
               <div className="relative w-full">
                 <HeroSection />
-                {/* Ambient Red Glow between Hero and About Section (Right Edge, Unclipped) */}
-                <div
-                  className="absolute -bottom-36 sm:-bottom-40 -right-24 sm:-right-36 w-75 h-75 sm:w-90 sm:h-90 rounded-full bg-brand-red/8 blur-[900px] pointer-events-none z-20"
-                  aria-hidden="true"
-                />
               </div>
               <AboutSection />
               <div className="relative w-full">

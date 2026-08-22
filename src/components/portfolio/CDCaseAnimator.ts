@@ -21,15 +21,17 @@ export class CDCaseAnimator {
   cd: THREE.Object3D | null = null;
   caseFront: THREE.Object3D | null = null;
 
-  private _localSpinAxis: THREE.Vector3;
   private _cdInitialQuat: THREE.Quaternion;
-  private _spinAngle = { value: 0 };
 
   private _ejectedPos: THREE.Vector3;
   private _retractedPos: THREE.Vector3;
-  private _spinTween: gsap.core.Tween | null = null;
   private _idleTween: gsap.core.Tween | null = null;
   private _isTransitioning: boolean = false;
+  
+  // Animation loop properties
+  private _isSpinning: boolean = false;
+  private _spinSpeed: number = 0;
+  private _tickerCallback = this._updateSpin.bind(this);
   
   private _textureLoader: THREE.TextureLoader;
   private _textureCache: Map<string, THREE.Texture>;
@@ -43,8 +45,6 @@ export class CDCaseAnimator {
       console.warn('[CDCaseAnimator] CD_1_12 node not found in glTF scene.');
     }
 
-    // Local spindle axis through the CD hole (X axis of the CD geometry)
-    this._localSpinAxis = (opts.localSpinAxis ?? new THREE.Vector3(1, 0, 0)).normalize();
     this._cdInitialQuat = this.cd ? this.cd.quaternion.clone() : new THREE.Quaternion();
 
     // The CD is exported in the glTF file at its natural partially-ejected position
@@ -57,61 +57,43 @@ export class CDCaseAnimator {
     this._textureLoader = new THREE.TextureLoader();
     this._textureCache = new Map();
 
+    gsap.ticker.add(this._tickerCallback);
+
     this._startIdleBreathing();
   }
 
   playSpin(opts: { speed?: number } = {}) {
-    const speed = opts.speed ?? 1.6;
+    this._spinSpeed = opts.speed ?? 1.6;
     if (this._isTransitioning || !this.cd) return;
     this._stopIdleBreathing();
-
-    if (this._spinTween) this._spinTween.kill();
-    
-    // Local-axis quaternion rotation: 100% flat spin around its own center without Euler gimbal/wobble
-    const qRot = new THREE.Quaternion();
-    this._spinTween = gsap.to(this._spinAngle, {
-      value: `+=${Math.PI * 2}`,
-      duration: (Math.PI * 2) / speed,
-      ease: 'none',
-      repeat: -1,
-      onUpdate: () => {
-        if (!this.cd) return;
-        qRot.setFromAxisAngle(this._localSpinAxis, this._spinAngle.value);
-        this.cd.quaternion.copy(this._cdInitialQuat).multiply(qRot);
-      }
-    });
+    this._isSpinning = true;
   }
 
   pauseSpin() {
-    if (!this._spinTween) return;
-    const tween = this._spinTween;
-    this._spinTween = null;
+    this._isSpinning = false;
+    this._startIdleBreathing();
+  }
+
+  private _updateSpin(time: number, deltaTime: number, frame: number) {
+    if (!this._isSpinning || !this.cd) return;
     
-    gsap.to(tween, {
-      timeScale: 0,
-      duration: 0.6,
-      ease: 'power2.out',
-      onComplete: () => {
-        tween.kill();
-        this._startIdleBreathing();
-      }
-    });
+    // deltaTime is in milliseconds from GSAP ticker, convert to seconds
+    const deltaSec = deltaTime / 1000;
+    
+    // Rotate the CD mesh locally around its own Y axis, respecting its matrix
+    this.cd.rotateY(this._spinSpeed * deltaSec);
   }
 
   async transitionToNext(nextCoverUrl: string): Promise<void> {
     if (this._isTransitioning) return;
     this._isTransitioning = true;
     
-    if (this._spinTween) {
-      this._spinTween.kill();
-      this._spinTween = null;
-    }
+    this._isSpinning = false;
     this._stopIdleBreathing();
     
     if (this.cd) {
       this.cd.quaternion.copy(this._cdInitialQuat);
     }
-    this._spinAngle.value = 0;
 
     // Preload texture in parallel to avoid frame drops during rotation
     const texturePromise = this.loadTexture(nextCoverUrl);
@@ -246,7 +228,7 @@ export class CDCaseAnimator {
   }
 
   dispose() {
-    if (this._spinTween) this._spinTween.kill();
+    gsap.ticker.remove(this._tickerCallback);
     if (this._idleTween) this._idleTween.kill();
     this._textureCache.forEach((tex) => tex.dispose());
     this._textureCache.clear();

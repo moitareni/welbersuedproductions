@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RecordingBadge } from './RecordingBadge';
-import { PerspectiveImage } from './PerspectiveImage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,7 +16,7 @@ export const AboutSection: React.FC = () => {
 
     const ctx = gsap.context(() => {
       gsap.from(headlineRef.current, {
-        y: 50,
+        y: 60,
         opacity: 0,
         duration: 1.2,
         ease: 'power3.out',
@@ -47,42 +46,42 @@ export const AboutSection: React.FC = () => {
     <section
       id="about"
       ref={sectionRef}
-      className="relative w-full py-28 bg-onyx overflow-hidden"
+      // Remoção do overflow-hidden e adição de z-20 para garantir que o brilho vaze POR CIMA das próximas seções
+      className="relative z-20 w-full min-h-screen flex items-center justify-center bg-onyx py-24"
     >
-      <div className="relative z-10 px-6 md:px-12 lg:px-16">
-        {/* 12-column grid */}
-        <div className="grid grid-cols-12 items-end gap-4 md:gap-6 lg:gap-8">
-          {/* Left Column: Badge & Main Headline (7 cols) */}
-          <div className="col-span-12 lg:col-span-7 space-y-6">
-            <RecordingBadge text="TÁ GRAVANDO?" variant="minimal" />
+      {/* Background Glows (Pontos luminosos que podem vazar para outras seções) */}
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div className="absolute top-1/4 left-[-10vw] w-[35vw] h-[35vw] bg-brand-red/9 rounded-full blur-[800px] mix-blend-screen" />
+        <div className="absolute bottom-2/4 right-[-10vw] w-[35vw] h-[35vw] bg-brand-red/9 rounded-full blur-[800px] mix-blend-screen" />
+      </div>
 
-            <h2
-              ref={headlineRef}
-              className="font-brand-title text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-platinum leading-[1.05] tracking-tight uppercase"
-            >
-              Produzir uma música
-              <span className="block text-brand-red">
-                não é só fazer ela
-              </span>
-              <span className="block text-brand-red">soar bem.</span>
-            </h2>
-          </div>
+      {/* Main Content Area */}
+      <div className="relative z-10 w-full max-w-5xl px-6 flex flex-col items-center text-center">
+        {/* Headline */}
+        <h2
+          ref={headlineRef}
+          className="font-brand-title text-4xl sm:text-5xl md:text-6xl lg:text-[70px] xl:text-[78px] leading-[1.05] tracking-tight uppercase"
+        >
+          <span className="block text-platinum">PRODUZIR UMA</span>
+          <span className="block">
+            <span className="text-platinum">MÚSICA </span>
+            <span className="text-brand-red">NÃO É SÓ</span>
+          </span>
+          <span className="block text-brand-red">FAZER ELA SOAR BEM.</span>
+        </h2>
 
-          {/* Right Column: Editorial Body Text (last 4 cols) */}
-          <div className="col-span-12 lg:col-span-4 lg:col-start-9">
-            <p
-              ref={paragraphRef}
-              className="text-platinum/90 text-xs sm:text-[13px] md:text-sm font-normal leading-relaxed tracking-wider uppercase text-right"
-            >
-              TRABALHO COM ARTISTAS INDEPENDENTES DE TODO O BRASIL QUE QUEREM FAZER MÚSICA COM CUIDADO, PERSONALIDADE E QUALIDADE, SEM TRANSFORMAR UMA BOA PRODUÇÃO EM ALGO DISTANTE OU INACESSÍVEL.
-            </p>
-          </div>
+        {/* Paragraph */}
+        <p
+          ref={paragraphRef}
+          className="mt-8 sm:mt-10 max-w-[680px] mx-auto text-platinum/90 text-xs sm:text-[13px] md:text-[14px] lg:text-[15px] font-normal leading-relaxed tracking-widest uppercase"
+        >
+          TRABALHO COM ARTISTAS INDEPENDENTES DE TODO O BRASIL QUE QUEREM FAZER MÚSICA COM CUIDADO, PERSONALIDADE E QUALIDADE, SEM TRANSFORMAR UMA BOA PRODUÇÃO EM ALGO DISTANTE OU INACESSÍVEL.
+        </p>
+      </div>
 
-          {/* 3D Perspective Studio Photo (cols 1-12) */}
-          <div className="col-span-12">
-            <PerspectiveImage />
-          </div>
-        </div>
+      {/* Absolute Badge on Bottom Left */}
+      <div className="absolute bottom-8 left-6 md:bottom-12 md:left-12 z-20">
+        <RecordingBadge text="TÁ GRAVANDO?" variant="minimal" />
       </div>
     </section>
   );

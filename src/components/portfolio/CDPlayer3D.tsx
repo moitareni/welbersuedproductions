@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { useGLTF, Environment, PresentationControls, ContactShadows, Center } from '@react-three/drei';
+import { useGLTF, Environment, ContactShadows, Center } from '@react-three/drei';
 import { useAudio } from '../../context/AudioContext';
 import { CDCaseAnimator } from './CDCaseAnimator';
 
@@ -19,9 +19,9 @@ const Model: React.FC<{
   useEffect(() => {
     if (!gltf.scene) return;
     
-    // Create animator with spin on X (the normal of the CD disc in this model)
+    // Create animator with spin on Z (the normal of the CD disc in this model)
     const animator = new CDCaseAnimator(gltf.scene, {
-      spinAxis: 'x',
+      spinAxis: 'z',
     });
     
     animatorRef.current = animator;
@@ -91,7 +91,7 @@ export const CDPlayer3D: React.FC = () => {
   const { isPlaying, currentTrack } = useAudio();
   
   return (
-    <div className="w-full h-full cursor-grab active:cursor-grabbing">
+    <div className="w-full h-full">
       <Canvas
         camera={{ position: [0, 0, 4.5], fov: 45 }}
         dpr={[1, 2]}
@@ -100,19 +100,11 @@ export const CDPlayer3D: React.FC = () => {
         <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
         <pointLight position={[-10, -10, -10]} intensity={0.5} />
         
-        <PresentationControls 
-          global 
-          snap={true} 
-          rotation={[0, 0, 0]} 
-          polar={[-Math.PI / 6, Math.PI / 6]} 
-          azimuth={[-Math.PI / 4, Math.PI / 4]}
-        >
-          <Model 
-            isPlaying={isPlaying} 
-            coverUrl={currentTrack.coverUrl} 
-            onTransitionEnd={() => {}} 
-          />
-        </PresentationControls>
+        <Model 
+          isPlaying={isPlaying} 
+          coverUrl={currentTrack.coverUrl} 
+          onTransitionEnd={() => {}} 
+        />
 
         <Environment preset="studio" />
         
