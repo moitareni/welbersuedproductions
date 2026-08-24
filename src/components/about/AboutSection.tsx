@@ -60,6 +60,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ isReady = true }) =>
 
       const tl = gsap.timeline({
         scrollTrigger: {
+          id: 'trigger-about',
           trigger: sectionRef.current,
           start: 'center center',
           end: '+=350%', // Aumentamos a distância para dar tempo do texto e das imagens subirem devagar
@@ -119,7 +120,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ isReady = true }) =>
     <section
       id="about"
       ref={sectionRef}
-      className="relative z-20 w-full min-h-screen flex items-center justify-center bg-onyx py-24 overflow-hidden"
+      className="relative z-20 w-full min-h-screen flex items-center justify-center bg-onyx py-24"
     >
       {/* Decorative Dotted Texture Background */}
       <div className="absolute inset-0 pointer-events-none z-0">
@@ -147,23 +148,23 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ isReady = true }) =>
       <div 
         className="absolute inset-0 pointer-events-none z-0 perspective-[1200px]"
       >
-        {/* Imagem 1 - Esquerda Alta */}
-        <div className="absolute left-[-5%] md:left-[5%] top-[15%] md:top-[12%] w-[150px] sm:w-[180px] md:w-[220px] lg:w-[260px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
-          <img src="https://picsum.photos/seed/studio1/600/800" alt="" className="w-full h-full object-cover rounded-[10px] shadow-2xl opacity-70 border border-white/5" />
+        {/* Imagem 1 - Esquerda Alta (No mobile, vira destaque superior/fundo) */}
+        <div className="absolute left-[-15%] top-[10%] md:left-[5%] md:top-[12%] w-[160px] sm:w-[180px] md:w-[220px] lg:w-[260px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
+          <img src="https://picsum.photos/seed/studio1/600/800" alt="" className="w-full h-full object-cover rounded-[10px] shadow-2xl opacity-40 md:opacity-70 border border-white/5" />
         </div>
 
-        {/* Imagem 2 - Direita Baixa */}
-        <div className="absolute right-[-2%] md:right-[3%] top-[45%] md:top-[55%] w-[160px] sm:w-[200px] md:w-[250px] lg:w-[280px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
-          <img src="https://picsum.photos/seed/studio2/600/800" alt="" className="w-full h-full object-cover rounded-[10px] shadow-2xl opacity-70 border border-white/5" />
+        {/* Imagem 2 - Direita Baixa (No mobile, vira destaque inferior direito) */}
+        <div className="absolute right-[-10%] top-[65%] md:right-[3%] md:top-[55%] w-[180px] sm:w-[200px] md:w-[250px] lg:w-[280px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
+          <img src="https://picsum.photos/seed/studio2/600/800" alt="" className="w-full h-full object-cover rounded-[10px] shadow-2xl opacity-40 md:opacity-70 border border-white/5" />
         </div>
 
-        {/* Imagem 3 - Esquerda Baixa */}
-        <div className="absolute left-[12%] md:left-[18%] top-[55%] md:top-[60%] w-[130px] sm:w-[160px] md:w-[190px] lg:w-[220px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
+        {/* Imagem 3 - Esquerda Baixa (Oculta no mobile para focar o design) */}
+        <div className="hidden md:block absolute left-[12%] md:left-[18%] top-[55%] md:top-[60%] w-[130px] sm:w-[160px] md:w-[190px] lg:w-[220px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
           <img src="https://picsum.photos/seed/studio3/600/800" alt="" className="w-full h-full object-cover rounded-[10px] shadow-2xl opacity-70 border border-white/5" />
         </div>
 
-        {/* Imagem 4 - Direita Alta */}
-        <div className="absolute right-[10%] md:right-[15%] top-[8%] md:top-[10%] w-[140px] sm:w-[170px] md:w-[210px] lg:w-[240px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
+        {/* Imagem 4 - Direita Alta (Oculta no mobile) */}
+        <div className="hidden md:block absolute right-[10%] md:right-[15%] top-[8%] md:top-[10%] w-[140px] sm:w-[170px] md:w-[210px] lg:w-[240px] aspect-[3/4] about-image" style={{ transformStyle: 'preserve-3d' }}>
           <img src="https://picsum.photos/seed/studio4/600/800" alt="" className="w-full h-full object-cover rounded-[10px] shadow-2xl opacity-70 border border-white/5" />
         </div>
       </div>
@@ -174,20 +175,19 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ isReady = true }) =>
         <div className="mb-1">
           <RecordingBadge text="TÁ GRAVANDO?" variant="minimal" />
         </div>
-
         {/* Headline */}
         <h2
           ref={headlineRef}
-          className="font-brand-title text-4xl sm:text-5xl md:text-6xl lg:text-[70px] xl:text-[78px] leading-[1.05] tracking-tight uppercase"
+          className="font-brand-title text-heading-xxl leading-[1.1] md:leading-[1.05] tracking-tight uppercase flex flex-col items-center"
         >
-          <span className="block text-platinum">
+          <span className="block text-platinum text-center">
             <AnimatedWords text="PRODUZIR UMA" />
           </span>
-          <span className="block">
+          <span className="block text-center mt-1 md:mt-0">
             <span className="text-platinum"><AnimatedWords text="MÚSICA" /> </span>
             <span className="text-brand-red"><AnimatedWords text="NÃO É SÓ" /></span>
           </span>
-          <span className="block text-brand-red">
+          <span className="block text-brand-red text-center mt-1 md:mt-0">
             <AnimatedWords text="FAZER ELA SOAR BEM." />
           </span>
         </h2>
@@ -195,7 +195,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ isReady = true }) =>
         {/* Paragraph */}
         <p
           ref={paragraphRef}
-          className="mt-8 sm:mt-10 max-w-[680px] mx-auto text-platinum/90 text-xs sm:text-[13px] md:text-[14px] lg:text-[15px] font-normal leading-relaxed tracking-widest uppercase"
+          className="mt-10 sm:mt-12 max-w-[680px] mx-auto text-platinum/80 text-[11px] sm:text-[13px] md:text-[14px] lg:text-[15px] font-medium leading-[1.8] md:leading-relaxed tracking-[0.15em] md:tracking-widest uppercase"
         >
           <AnimatedWords text="TRABALHO COM ARTISTAS INDEPENDENTES DE TODO O BRASIL QUE QUEREM FAZER MÚSICA COM CUIDADO, PERSONALIDADE E QUALIDADE, SEM TRANSFORMAR UMA BOA PRODUÇÃO EM ALGO DISTANTE OU INACESSÍVEL." />
         </p>

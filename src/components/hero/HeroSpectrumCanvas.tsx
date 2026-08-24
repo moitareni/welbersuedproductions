@@ -199,33 +199,60 @@ export const HeroSpectrumCanvas: React.FC = () => {
         if (agitation > 0.45) {
           c.h += Math.sin(t * 0.12 + c.seed) * agitation * 1.2;
         }
+      }
 
-        // Column rendering
-        const dot = 3;
-        const gap = 4;
+      // ==========================================
+      // OPTIMIZED BATCH RENDERING
+      // ==========================================
+      const dot = 3;
+      const gap = 4;
+      
+      // 1. Render all base columns in a single draw call using setLineDash
+      const globalGrad = ctx.createLinearGradient(0, 0, 0, base);
+      globalGrad.addColorStop(0, 'rgba(255, 55, 55, 0.34)');
+      globalGrad.addColorStop(1, 'rgba(255, 0, 0, 0.80)');
+      
+      ctx.beginPath();
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
         const levels = Math.max(0, Math.floor(c.h / (dot + gap)));
+        if (levels > 0) {
+          let height = levels * (dot + gap) - gap;
+          if (base - height < 4) height = base - 4;
+          
+          const x = Math.round(c.x) + dot / 2;
+          ctx.moveTo(x, base);
+          ctx.lineTo(x, base - height);
+        }
+      }
+      ctx.lineWidth = dot;
+      ctx.lineCap = 'butt';
+      ctx.setLineDash([dot, gap]);
+      ctx.strokeStyle = globalGrad;
+      ctx.stroke();
 
-        for (let row = 0; row < levels; row++) {
-          const y = base - row * (dot + gap) - dot;
-          if (y < 4) break;
-
-          const local = Math.max(0, 1 - row / Math.max(1, levels));
-          const columnPulse = 0.92 + 0.08 * Math.sin(c.seed * 2.1 + t * 0.012);
-          const alpha = (0.34 + local * 0.46) * columnPulse;
-
-          // Color gradient #FF0000 -> #FF3737
-          const g = Math.round(55 * (1 - local));
-          const b = g;
-
-          // White-hot spark on ignition
-          const sinceIgnite = now - c.ignitedAt;
-          const spark = c.ignitedAt ? Math.max(0, 1 - sinceIgnite / 350) : 0;
-          const rr = Math.round(255);
-          const gg = Math.round(g + (255 - g) * spark);
-          const bb = Math.round(b + (255 - b) * spark);
-
-          ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha})`;
-          ctx.fillRect(Math.round(c.x), Math.round(y), dot, dot);
+      // 2. Render intro ignition sparks (only during the first few seconds)
+      if (introActive) {
+        for (let i = 0; i < cols.length; i++) {
+          const c = cols[i];
+          if (c.ignitedAt) {
+            const sinceIgnite = now - c.ignitedAt;
+            const spark = Math.max(0, 1 - sinceIgnite / 350);
+            if (spark > 0) {
+              const levels = Math.max(0, Math.floor(c.h / (dot + gap)));
+              if (levels > 0) {
+                let height = levels * (dot + gap) - gap;
+                if (base - height < 4) height = base - 4;
+                
+                const x = Math.round(c.x) + dot / 2;
+                ctx.beginPath();
+                ctx.moveTo(x, base);
+                ctx.lineTo(x, base - height);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${spark})`;
+                ctx.stroke();
+              }
+            }
+          }
         }
       }
 

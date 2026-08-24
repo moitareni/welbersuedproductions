@@ -16,10 +16,16 @@ export const scrollToTarget = (targetId: string, offset: number = 0) => {
   const smoother = ScrollSmoother.get();
 
   if (smoother) {
-    const targetSelector = `#${cleanId}`;
-    const targetElement = document.querySelector(targetSelector);
-    if (targetElement) {
-      smoother.scrollTo(targetElement, true, 'top top');
+    const trigger = ScrollTrigger.getById(`trigger-${cleanId}`);
+    
+    if (trigger) {
+      smoother.scrollTo(trigger.end, true);
+    } else {
+      const targetSelector = `#${cleanId}`;
+      const targetElement = document.querySelector(targetSelector);
+      if (targetElement) {
+        smoother.scrollTo(targetElement, true, 'top top');
+      }
     }
   } else {
     const element = document.getElementById(cleanId);

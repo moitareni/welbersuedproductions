@@ -4,14 +4,42 @@ import { StudioCanvas } from '../studio3d/StudioCanvas';
 import { GlassCard } from './GlassCard';
 import { TESTIMONIALS } from '../../data/testimonials';
 
+const AnimatedWords = ({ text }: { text: string }) => {
+  return (
+    <>
+      {text.split(' ').map((word, wIdx, arr) => (
+        <React.Fragment key={wIdx}>
+          <span className="inline-block whitespace-nowrap">
+            {word.split('').map((char, cIdx) => (
+              <span
+                key={cIdx}
+                className="inline-block split-char will-change-transform opacity-0"
+                style={{
+                  filter: 'blur(4px)',
+                  transform: 'translateY(15px)'
+                }}
+              >
+                {char}
+              </span>
+            ))}
+          </span>
+          {wIdx < arr.length - 1 && <span className="inline-block" style={{ width: '0.25em' }}>&nbsp;</span>}
+        </React.Fragment>
+      ))}
+    </>
+  );
+};
+
 interface TestimonialsSectionProps {
   onOpenContact?: () => void;
   isReady?: boolean;
+  shouldRender3D?: boolean;
 }
 
 export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   onOpenContact,
   isReady = true,
+  shouldRender3D = true,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scrollProgressRef = useRef<number>(0);
@@ -23,8 +51,6 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   const card3Ref = useRef<HTMLDivElement | null>(null);
 
   const conclusionContentRef = useRef<HTMLDivElement | null>(null);
-  const titleLine1Ref = useRef<HTMLSpanElement | null>(null);
-  const titleLine2Ref = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -99,24 +125,17 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
         0.55
       );
 
-      const lines = [titleLine1Ref.current, titleLine2Ref.current];
-      tl.fromTo(
-        lines,
-        {
-          y: 45,
-          opacity: 0,
-          rotationX: -25,
-        },
-        {
+      const headlineChars = conclusionContentRef.current?.querySelectorAll('.split-char');
+      if (headlineChars && headlineChars.length > 0) {
+        tl.to(headlineChars, {
           y: 0,
           opacity: 1,
-          rotationX: 0,
-          duration: 0.4,
-          stagger: 0.08,
+          filter: 'blur(0px)',
+          duration: 1,
+          stagger: { amount: 0.8, from: 'random' },
           ease: 'power3.out',
-        },
-        0.65
-      );
+        }, 0.65);
+      }
     }, container);
 
     return () => ctx.revert();
@@ -125,12 +144,12 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   return (
     <div
       ref={containerRef}
-      id="depoimentos"
+      id="testimonials"
       className="relative w-full h-screen bg-onyx-deep overflow-hidden select-none"
     >
       {/* 3D Studio Canvas: Permanent Full-Screen Layer */}
       <div className="absolute inset-0 w-full h-full z-10 pointer-events-none">
-        <StudioCanvas scrollProgressRef={scrollProgressRef} />
+        {shouldRender3D && <StudioCanvas scrollProgressRef={scrollProgressRef} />}
       </div>
 
       {/* Decorative Dotted Texture Background */}
@@ -158,26 +177,27 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
       {/* Main 12-Column Responsive Layout */}
       <div className="relative z-20 w-full h-full px-6 md:px-12 lg:px-16 flex flex-col justify-center">
-        <div className="grid grid-cols-12 gap-4 md:gap-6 lg:gap-8 h-full items-center">
+        <div className="grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 h-full items-end lg:items-center pb-8 md:pb-12 lg:pb-0">
           {/* Left / Center: Left 3D Area is intentionally clear on desktop to spotlight the 3D room */}
-          <div className="col-span-12 lg:col-span-6 h-full flex items-center justify-center pointer-events-none">
+          <div className="hidden lg:flex lg:col-span-6 h-full items-center justify-center pointer-events-none">
             {/* Space intentionally kept clear for the 3D studio model */}
           </div>
 
           {/* Right Column: Dynamic Stage Container */}
-          <div className="col-span-12 lg:col-span-6 flex flex-col justify-center items-end relative min-h-[500px] sm:min-h-[560px]">
+          <div className="col-span-4 md:col-span-8 lg:col-span-6 flex flex-col justify-end lg:justify-center items-center lg:items-end relative min-h-0 lg:min-h-140">
             {/* State A: Testimonials Grid (Fades & scatters out smoothly on scroll) */}
             <div className="w-full max-w-xl flex flex-col relative z-20 preserve-3d">
               {/* Top-Left Floating Quote Badge */}
               <div
                 ref={quoteBadge1Ref}
-                className="absolute -top-5 -left-5 sm:-top-6 sm:-left-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/[0.15] shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full flex items-center justify-center z-30 pointer-events-none"
+                className="hidden sm:flex absolute -top-5 -left-5 sm:-top-6 sm:-left-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/15 shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full items-center justify-center z-30 pointer-events-none will-change-transform"
+                style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                 aria-hidden="true"
               >
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-[2px]"
+                  className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-0.5"
                 >
                   <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                 </svg>
@@ -186,25 +206,26 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               {/* Bottom-Right Floating Quote Badge */}
               <div
                 ref={quoteBadge2Ref}
-                className="absolute -bottom-5 -right-5 sm:-bottom-6 sm:-right-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/[0.15] shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full flex items-center justify-center z-30 pointer-events-none"
+                className="hidden sm:flex absolute -bottom-5 -right-5 sm:-bottom-6 sm:-right-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/15 shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full items-center justify-center z-30 pointer-events-none will-change-transform"
+                style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                 aria-hidden="true"
               >
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="w-5 h-5 sm:w-6 sm:h-6 text-platinum translate-y-[2px]"
+                  className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-0.5 rotate-180"
                 >
-                  <path d="M19.417 6.679C20.447 7.773 21 9 21 10.989c0 3.5-2.457 6.637-6.03 8.188l-.893-1.378c3.335-1.804 3.987-4.145 4.247-5.621-.537.278-1.24.375-1.929.311-1.804-.167-3.226-1.648-3.226-3.489a3.5 3.5 0 013.5-3.5c1.073 0 2.099.49 2.748 1.179zm-10 0C10.447 7.773 11 9 11 10.989c0 3.5-2.457 6.637-6.03 8.188l-.893-1.378c3.335-1.804 3.987-4.145 4.247-5.621-.537.278-1.24.375-1.929.311-1.804-.167-3.226-1.648-3.226-3.489a3.5 3.5 0 013.5-3.5c1.073 0 2.099.49 2.748 1.179z" />
+                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                 </svg>
               </div>
 
               {/* Top Wide Card (Renison Moita) - Initial opacity-85 for subtle translucent glass look */}
-              <div ref={card1Ref} className="preserve-3d mb-3.5 sm:mb-4 opacity-85">
+              <div ref={card1Ref} className="preserve-3d mb-2 sm:mb-4 opacity-85">
                 <GlassCard testimonial={TESTIMONIALS[0]} variant="wide" />
               </div>
 
               {/* Bottom 2 Columns Grid (Luis Tiago & Eduardo Xavier) - Initial opacity-85 */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 preserve-3d">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 preserve-3d">
                 <div ref={card2Ref} className="preserve-3d h-full opacity-85">
                   <GlassCard
                     testimonial={TESTIMONIALS[1]}
@@ -225,26 +246,26 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             {/* State B: Conclusion Final Narrative (Positioned Right, Enters upon scroll) */}
             <div
               ref={conclusionContentRef}
-              className="absolute max-w-xl w-full space-y-6 z-30 preserve-3d opacity-0 pointer-events-none flex flex-col items-end text-right"
+              className="absolute max-w-xl w-full space-y-6 z-30 preserve-3d opacity-0 pointer-events-none flex flex-col items-center lg:items-end text-center lg:text-right"
             >
               {/* Staggered 3D Headline - Strictly 2 lines */}
-              <h2 className="font-brand-title text-4xl sm:text-5xl md:text-6xl lg:text-[70px] xl:text-[78px] text-brand-red leading-[1.05] tracking-tight uppercase preserve-3d text-right">
-                <span ref={titleLine1Ref} className="block whitespace-nowrap">
-                  TEM UMA
+              <h2 className="font-brand-title text-heading-xxl text-brand-red leading-[1.05] tracking-tight uppercase preserve-3d text-center lg:text-right">
+                <span className="block whitespace-nowrap">
+                  <AnimatedWords text="TEM UMA" />
                 </span>
-                <span ref={titleLine2Ref} className="block whitespace-nowrap">
-                  MÚSICA AÍ?
+                <span className="block whitespace-nowrap">
+                  <AnimatedWords text="MÚSICA AÍ?" />
                 </span>
               </h2>
 
-              <div className="max-w-lg ml-auto">
-                <p className="text-xs sm:text-[13px] md:text-sm text-platinum font-normal leading-relaxed tracking-wider uppercase text-right">
+              <div className="max-w-lg mx-auto lg:ml-auto lg:mr-0">
+                <p className="text-xs sm:text-[13px] md:text-sm text-platinum font-normal leading-relaxed tracking-wider uppercase text-center lg:text-right">
                   SEJA UMA DEMO, MÚSICA INACABADA, OU UMA IDEIA QUE AINDA EXISTE SÓ NA SUA CABEÇA: MANDA UMA MENSAGEM E NÓS FAZEMOS UMA PRODUÇÃO DE QUALIDADE E LANÇAMOS PRO MUNDO!
                 </p>
               </div>
 
               {/* Action CTA Button - Exactly like Header button */}
-              <div className="pt-2 flex justify-end">
+              <div className="pt-2 flex justify-center lg:justify-end">
                 <button
                   onClick={onOpenContact}
                   className="inline-flex items-center gap-2.5 bg-white text-onyx text-[11px] uppercase tracking-[0.25em] font-normal px-6 py-2.5 hover:bg-brand-red hover:text-white transition-colors duration-300"

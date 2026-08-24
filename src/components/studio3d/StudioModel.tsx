@@ -24,12 +24,14 @@ export const STUDIO_3D_CONFIG = {
   // Ajustes para Mobile (Telas pequenas)
   mobile: {
     initial: {
-      position: [0, -0.18, 0] as [number, number, number], // [X, Y, Z]
-      scale: 0.72,
+      position: [0.1, 1, 0] as [number, number, number], // [X, Y, Z]
+      rotation: [0.2, 1.2, 0] as [number, number, number],     // [rotX, rotY, rotZ]
+      scale: 0.5,
     },
     final: {
-      position: [0, 0.1, 0] as [number, number, number], // [X, Y, Z]
-      scale: 0.88,
+      position: [-0.5, 1, 0] as [number, number, number], // [X, Y, Z]
+      rotation: [0.150, 1.5, 0] as [number, number, number],      // [rotX, rotY, rotZ]
+      scale: 1.05,
     },
   },
 };
@@ -85,195 +87,187 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
     wrapper.scale.set(normScale, normScale, normScale);
     wrapper.add(cloned);
 
+    // Cache para reutilizar materiais clonados baseados na regra (branch) aplicada.
+    // Isso previne que a Three.js compile centenas de shaders redundantes (causando travamentos).
+    const materialCache = new Map<string, THREE.Material>();
+
     // Enhance materials & configure shadow casting
     cloned.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         if (!mesh.material) return;
 
-        // Clone material instance so individual mesh modifications don't leak
         const originalMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-        const mat = (originalMat as THREE.MeshStandardMaterial).clone();
-        mesh.material = mat;
+        const meshName = mesh.name || '';
+        const matName = originalMat.name || '';
 
-        // Default shadows
+        // Determinar qual "regra" (branch) será aplicada a este mesh
+        let branchId = 18; // Default fallback
+
+        if (meshName.includes('Plane.001_Material.024') || (matName.includes('Material.024') && !meshName.includes('Cylinder'))) {
+          branchId = 1;
+        } else if (meshName.includes('Plane.001_Material.023') || matName.includes('Material.023')) {
+          branchId = 2;
+        } else if (meshName.includes('monitor_Material.017') || meshName.includes('monitor.001_Material.004')) {
+          branchId = 3;
+        } else if (meshName.includes('cover_Material.004') || meshName.includes('cabinet_Material.002')) {
+          branchId = 4;
+        } else if (meshName.includes('Plane.002_Material.002')) {
+          branchId = 5;
+        } else if (meshName.includes('Plane.002_Material.001')) {
+          branchId = 6;
+        } else if (meshName.includes('cabinet_Material.001')) {
+          branchId = 7;
+        } else if (meshName.includes('lamp head') && matName.includes('Material.006')) {
+          branchId = 8;
+        } else if (meshName.includes('Cylinder.007_Material.012') || matName.includes('Material.012')) {
+          branchId = 9;
+        } else if (meshName.includes('lamp head_Material.001')) {
+          branchId = 10;
+        } else if (meshName.includes('gitar_Material.014')) {
+          branchId = 11;
+        } else if (meshName.includes('gitar white')) {
+          branchId = 12;
+        } else if (meshName.includes('stoika') || meshName.includes('stoik') || meshName.includes('micro')) {
+          branchId = meshName.includes('micro_head') || meshName.includes('micro_md') ? 131 : 132;
+        } else if (meshName.includes('stol')) {
+          branchId = 14;
+        } else if (meshName.includes('pianino')) {
+          if (meshName.includes('klavisha_Material.005')) branchId = 151;
+          else if (meshName.includes('klavishi.ch')) branchId = 152;
+          else branchId = 153;
+        } else if (meshName.includes('micsher')) {
+          branchId = 16;
+        } else if (meshName.includes('book')) {
+          if (matName.includes('Material.011')) branchId = 171;
+          else if (matName.includes('Material.008')) branchId = 172;
+          else if (matName.includes('Material.013')) branchId = 173;
+          else branchId = 174;
+        }
+
+        // Aplicar configurações de shadow diretamente no mesh
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 
-        const meshName = mesh.name || '';
-        const matName = mat.name || '';
-
-        // 1. Floor (Material.024 / Plane.001_Material.024)
-        if (meshName.includes('Plane.001_Material.024') || (matName.includes('Material.024') && !meshName.includes('Cylinder'))) {
+        if (branchId === 1 || branchId === 2) {
           mesh.castShadow = false;
-          mesh.receiveShadow = true;
-          mat.color = new THREE.Color('#131115');
-          mat.roughness = 0.58;
-          mat.metalness = 0.12;
-        }
-
-        // 2. Walls (Material.023 / Plane.001_Material.023)
-        else if (meshName.includes('Plane.001_Material.023') || matName.includes('Material.023')) {
-          mesh.castShadow = false;
-          mesh.receiveShadow = true;
-          mat.color = new THREE.Color('#500911');
-          mat.roughness = 0.92;
-          mat.metalness = 0.04;
-        }
-
-        // 3. Synthwave Dual Monitor Screens ONLY (monitor_Material.017_0 & monitor.001_Material.004_0)
-        else if (
-          meshName.includes('monitor_Material.017') ||
-          meshName.includes('monitor.001_Material.004')
-        ) {
+        } else if (branchId === 3) {
           mesh.castShadow = false;
           mesh.receiveShadow = false;
-          if (mat.map) {
-            mat.emissiveMap = mat.map;
-            mat.emissive = new THREE.Color('#ffffff');
-            mat.emissiveIntensity = 3.6;
-          } else {
-            mat.emissive = new THREE.Color('#00e5ff');
-            mat.emissiveIntensity = 2.8;
-          }
-          mat.roughness = 0.15;
-          mat.metalness = 0.1;
         }
 
-        // 4. Amp Cabinet Speaker Cloth / Cover (cover_Material.004_0, cabinet_Material.002_0)
-        else if (
-          meshName.includes('cover_Material.004') ||
-          meshName.includes('cabinet_Material.002')
-        ) {
-          mat.color = new THREE.Color('#222228');
-          mat.roughness = 0.88;
-          mat.metalness = 0.05;
-          mat.emissive = new THREE.Color('#000000');
-          mat.emissiveIntensity = 0;
-          mat.map = null;
-        }
+        // Checar cache do material
+        const cacheKey = `${originalMat.uuid}_${branchId}`;
+        let mat = materialCache.get(cacheKey) as THREE.MeshStandardMaterial;
 
-        // 5. Speaker Cabinet 4 Cones (Plane.002_Material.002_0)
-        else if (meshName.includes('Plane.002_Material.002')) {
-          mat.color = new THREE.Color('#141418');
-          mat.roughness = 0.92;
-          mat.metalness = 0.08;
-        }
-
-        // 6. Speaker Cabinet Silver Piping / Border (Plane.002_Material.001_0)
-        else if (meshName.includes('Plane.002_Material.001')) {
-          mat.color = new THREE.Color('#dcdde2');
-          mat.roughness = 0.4;
-          mat.metalness = 0.6;
-        }
-
-        // 7. Speaker Cabinet Black Tolex Body (cabinet_Material.001_0)
-        else if (meshName.includes('cabinet_Material.001')) {
-          mat.color = new THREE.Color('#101013');
-          mat.roughness = 0.82;
-          mat.metalness = 0.2;
-        }
-
-        // 8. Amp Head Gold Faceplate & Knobs (lamp head_Material.006_0 / lamp head.xxx)
-        else if (meshName.includes('lamp head') && matName.includes('Material.006')) {
-          mat.color = new THREE.Color('#cfa352');
-          mat.roughness = 0.45;
-          mat.metalness = 0.35;
-        }
-
-        // 9. Amp Head Red Lights / Tubes (Cylinder.007_Material.012_0)
-        else if (meshName.includes('Cylinder.007_Material.012') || matName.includes('Material.012')) {
-          mat.emissive = new THREE.Color('#ff4400');
-          mat.emissiveIntensity = 3.5;
-        }
-
-        // 10. Amp Head Outer Tolex Shell (lamp head_Material.001_0)
-        else if (meshName.includes('lamp head_Material.001')) {
-          mat.color = new THREE.Color('#121215');
-          mat.roughness = 0.8;
-          mat.metalness = 0.2;
-        }
-
-        // 11. Red Flying V Guitar Body (gitar_Material.014_0)
-        else if (meshName.includes('gitar_Material.014')) {
-          mat.color = new THREE.Color('#940b15');
-          mat.roughness = 0.32;
-          mat.metalness = 0.25;
-        }
-
-        // 12. Guitar White Pickguard (gitar white_Material_0)
-        else if (meshName.includes('gitar white')) {
-          mat.color = new THREE.Color('#e0ded6');
-          mat.roughness = 0.4;
-          mat.metalness = 0.1;
-        }
-
-        // 13. Stands (Microphone Stand, Guitar Stand, Monitor Stands)
-        else if (
-          meshName.includes('stoika') ||
-          meshName.includes('stoik') ||
-          meshName.includes('micro')
-        ) {
-          if (meshName.includes('micro_head') || meshName.includes('micro_md')) {
+        if (!mat) {
+          mat = (originalMat as THREE.MeshStandardMaterial).clone();
+          
+          if (branchId === 1) {
+            mat.color = new THREE.Color('#131115');
+            mat.roughness = 0.58;
+            mat.metalness = 0.12;
+          } else if (branchId === 2) {
+            mat.color = new THREE.Color('#500911');
+            mat.roughness = 0.92;
+            mat.metalness = 0.04;
+          } else if (branchId === 3) {
+            if (mat.map) {
+              mat.emissiveMap = mat.map;
+              mat.emissive = new THREE.Color('#ffffff');
+              mat.emissiveIntensity = 3.6;
+            } else {
+              mat.emissive = new THREE.Color('#00e5ff');
+              mat.emissiveIntensity = 2.8;
+            }
+            mat.roughness = 0.15;
+            mat.metalness = 0.1;
+          } else if (branchId === 4) {
+            mat.color = new THREE.Color('#222228');
+            mat.roughness = 0.88;
+            mat.metalness = 0.05;
+            mat.emissive = new THREE.Color('#000000');
+            mat.emissiveIntensity = 0;
+            mat.map = null;
+          } else if (branchId === 5) {
+            mat.color = new THREE.Color('#141418');
+            mat.roughness = 0.92;
+            mat.metalness = 0.08;
+          } else if (branchId === 6) {
+            mat.color = new THREE.Color('#dcdde2');
+            mat.roughness = 0.4;
+            mat.metalness = 0.6;
+          } else if (branchId === 7) {
+            mat.color = new THREE.Color('#101013');
+            mat.roughness = 0.82;
+            mat.metalness = 0.2;
+          } else if (branchId === 8) {
+            mat.color = new THREE.Color('#cfa352');
+            mat.roughness = 0.45;
+            mat.metalness = 0.35;
+          } else if (branchId === 9) {
+            mat.emissive = new THREE.Color('#ff4400');
+            mat.emissiveIntensity = 3.5;
+          } else if (branchId === 10) {
+            mat.color = new THREE.Color('#121215');
+            mat.roughness = 0.8;
+            mat.metalness = 0.2;
+          } else if (branchId === 11) {
+            mat.color = new THREE.Color('#940b15');
+            mat.roughness = 0.32;
+            mat.metalness = 0.25;
+          } else if (branchId === 12) {
+            mat.color = new THREE.Color('#e0ded6');
+            mat.roughness = 0.4;
+            mat.metalness = 0.1;
+          } else if (branchId === 131) {
             mat.color = new THREE.Color('#b8bcc4');
             mat.roughness = 0.25;
             mat.metalness = 0.85;
-          } else {
+          } else if (branchId === 132) {
             mat.color = new THREE.Color('#18181c');
             mat.roughness = 0.65;
             mat.metalness = 0.4;
-          }
-        }
-
-        // 14. Studio Desk (stol_Material.003_0, stol_zh)
-        else if (meshName.includes('stol')) {
-          mat.color = new THREE.Color('#1c1d23');
-          mat.roughness = 0.78;
-          mat.metalness = 0.18;
-        }
-
-        // 15. MIDI Keyboard / Piano (pianino)
-        else if (meshName.includes('pianino')) {
-          if (meshName.includes('klavisha_Material.005')) {
+          } else if (branchId === 14) {
+            mat.color = new THREE.Color('#1c1d23');
+            mat.roughness = 0.78;
+            mat.metalness = 0.18;
+          } else if (branchId === 151) {
             mat.color = new THREE.Color('#dedee4');
             mat.roughness = 0.4;
             mat.metalness = 0.1;
-          } else if (meshName.includes('klavishi.ch')) {
+          } else if (branchId === 152) {
             mat.color = new THREE.Color('#101013');
             mat.roughness = 0.5;
             mat.metalness = 0.2;
-          } else {
+          } else if (branchId === 153) {
             mat.color = new THREE.Color('#16161a');
             mat.roughness = 0.75;
             mat.metalness = 0.2;
+          } else if (branchId === 16) {
+            mat.color = new THREE.Color('#18191e');
+            mat.roughness = 0.7;
+            mat.metalness = 0.3;
+          } else if (branchId === 171) {
+            mat.color = new THREE.Color('#1e3a5f');
+            mat.roughness = 0.85;
+          } else if (branchId === 172) {
+            mat.color = new THREE.Color('#1b4332');
+            mat.roughness = 0.85;
+          } else if (branchId === 173) {
+            mat.color = new THREE.Color('#d4a373');
+            mat.roughness = 0.85;
+          } else if (branchId === 174) {
+            mat.roughness = 0.85;
+          } else {
+            mat.roughness = 0.75;
           }
-        }
 
-        // 16. Audio Mixer & Gear (micsher)
-        else if (meshName.includes('micsher')) {
-          mat.color = new THREE.Color('#18191e');
-          mat.roughness = 0.7;
-          mat.metalness = 0.3;
+          mat.needsUpdate = true;
+          materialCache.set(cacheKey, mat);
         }
-
-        // 17. Books (book, book2, etc.)
-        else if (meshName.includes('book')) {
-          if (matName.includes('Material.011')) {
-            mat.color = new THREE.Color('#1e3a5f'); // deep navy book
-          } else if (matName.includes('Material.008')) {
-            mat.color = new THREE.Color('#1b4332'); // forest green book
-          } else if (matName.includes('Material.013')) {
-            mat.color = new THREE.Color('#d4a373'); // warm beige pages
-          }
-          mat.roughness = 0.85;
-        }
-
-        // 18. Default fallback for other meshes
-        else {
-          mat.roughness = 0.75;
-        }
-
-        mat.needsUpdate = true;
+        
+        mesh.material = mat;
       }
     });
 
@@ -319,8 +313,8 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
     const startScale = isMobile ? STUDIO_3D_CONFIG.mobile.initial.scale : STUDIO_3D_CONFIG.initial.scale;
     const endScale = isMobile ? STUDIO_3D_CONFIG.mobile.final.scale : STUDIO_3D_CONFIG.final.scale;
 
-    const startRot = STUDIO_3D_CONFIG.initial.rotation;
-    const endRot = STUDIO_3D_CONFIG.final.rotation;
+    const startRot = isMobile ? STUDIO_3D_CONFIG.mobile.initial.rotation : STUDIO_3D_CONFIG.initial.rotation;
+    const endRot = isMobile ? STUDIO_3D_CONFIG.mobile.final.rotation : STUDIO_3D_CONFIG.final.rotation;
 
     // Interpolation using the ultra-smoothed progress
     const posX = THREE.MathUtils.lerp(startPos[0], endPos[0], smoothP);

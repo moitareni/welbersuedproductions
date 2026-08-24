@@ -47,27 +47,23 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 
   return (
     <div
-      className={`glass-card rounded-[16px] sm:rounded-[20px] p-5 sm:p-6 md:p-7 relative overflow-hidden transition-all duration-300 flex flex-col justify-between hover:border-white/25 ${className}`}
+      className={`glass-card rounded-[16px] sm:rounded-[20px] p-4 md:p-6 lg:p-7 relative overflow-hidden transition-all duration-300 flex flex-col justify-between hover:border-white/25 ${className}`}
     >
       {/* Top subtle highlight line */}
       <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
-      {/* Quote Block with Red Left Accent Line */}
+      {/* Quote Block with Red Left Accent Line (Hidden on mobile) */}
       <div>
-        <div className="border-l-2 border-brand-red pl-3.5 sm:pl-4">
+        <div className="md:border-l-2 md:border-brand-red md:pl-3.5 lg:pl-4">
           <p
-            className={`text-platinum font-normal uppercase tracking-wide leading-[1.38] ${
-              isWide
-                ? 'text-xs sm:text-[13px] md:text-sm'
-                : 'text-xs sm:text-[13px]'
-            }`}
+            className={`text-platinum font-bold md:font-normal uppercase tracking-wide leading-[1.38] text-[10px] sm:text-[11px] md:text-sm`}
           >
             {testimonial.quote}
           </p>
         </div>
 
-        {/* 5 Palhetas (Guitar Picks) Rating */}
-        <div className="flex items-center gap-1 sm:gap-1.5 mt-3.5 mb-4 text-brand-red">
+        {/* 5 Palhetas (Guitar Picks) Rating - Hidden on mobile */}
+        <div className="hidden md:flex items-center gap-1 sm:gap-1.5 mt-3.5 mb-4 text-brand-red">
           {[...Array(testimonial.rating)].map((_, i) => (
             <PalhetaIcon
               key={i}
@@ -79,34 +75,56 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 
       {/* Divider */}
       <div>
-        <div className="w-full h-px bg-white/[0.08] mb-3.5 sm:mb-4" />
+        <div className="w-full h-px bg-white/[0.08] mt-4 md:mt-0 mb-3.5 sm:mb-4" />
 
-        {/* Footer: Author, Role & Red Dotted Graphic Element */}
-        {isWide ? (
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <RedDotsIcon className="w-5 h-3 text-brand-red shrink-0" />
-              <span className="font-normal text-platinum text-[11px] sm:text-[11.5px] uppercase tracking-wider">
-                {testimonial.author}
-              </span>
-            </div>
-            <span className="text-platinum/50 text-[10.5px] sm:text-[11px] font-light uppercase tracking-wider shrink-0">
-              {testimonial.role} {testimonial.band && `• ${testimonial.band}`}
+        {/* Mobile Footer: Always matching the print layout */}
+        <div className="flex md:hidden items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <RedDotsIcon className="w-4 h-2.5 text-brand-red shrink-0" />
+            <span className="font-normal text-platinum text-[10px] sm:text-[11px] uppercase tracking-wider leading-none">
+              {testimonial.author}
             </span>
           </div>
-        ) : (
-          <div className="flex items-start gap-2.5">
-            <RedDotsIcon className="w-5 h-3 text-brand-red shrink-0 mt-0.5" />
-            <div>
-              <span className="font-normal text-platinum text-[11px] sm:text-[11.5px] uppercase tracking-wider block leading-tight">
-                {testimonial.author}
+          <div className="text-right flex flex-col justify-center">
+            <span className="text-platinum/50 text-[9px] sm:text-[10px] font-light uppercase tracking-wider leading-tight">
+              {testimonial.role}
+            </span>
+            {testimonial.band && (
+              <span className="text-platinum/50 text-[9px] sm:text-[10px] font-light uppercase tracking-wider leading-tight">
+                {testimonial.band}
               </span>
-              <span className="text-platinum/50 text-[10px] sm:text-[10.5px] font-light uppercase tracking-wider block mt-1 leading-tight">
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Footer: Keeps original behavior based on variant */}
+        <div className="hidden md:block">
+          {isWide ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <RedDotsIcon className="w-5 h-3 text-brand-red shrink-0" />
+                <span className="font-normal text-platinum text-[11px] sm:text-[11.5px] uppercase tracking-wider">
+                  {testimonial.author}
+                </span>
+              </div>
+              <span className="text-platinum/50 text-[10.5px] sm:text-[11px] font-light uppercase tracking-wider shrink-0">
                 {testimonial.role} {testimonial.band && `• ${testimonial.band}`}
               </span>
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="flex items-start gap-2.5">
+              <RedDotsIcon className="w-5 h-3 text-brand-red shrink-0 mt-0.5" />
+              <div>
+                <span className="font-normal text-platinum text-[11px] sm:text-[11.5px] uppercase tracking-wider block leading-tight">
+                  {testimonial.author}
+                </span>
+                <span className="text-platinum/50 text-[10px] sm:text-[10.5px] font-light uppercase tracking-wider block mt-1 leading-tight">
+                  {testimonial.role} {testimonial.band && `• ${testimonial.band}`}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -43,21 +43,36 @@ body {
   font-family: 'Geologica', sans-serif;
 }
 
-/* Custom subtle scrollbar */
+/* Force pointer cursor on all standard interactive elements */
+a, button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"], summary {
+  cursor: pointer;
+}
+
+/* Custom Premium Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
   background: #0A090C;
+  border-left: 1px solid rgba(255, 255, 255, 0.03);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #262429;
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 2px solid #0A090C;
+  border-radius: 10px;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF0000;
+  background-color: #FF0000;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) #0A090C;
 }
 
 /* Typography Hierarchy Standards */
@@ -91,8 +106,8 @@ body {
 /* Custom Glassmorphism Effect */
 .glass-element {
   /* Frost (Desfoque de fundo intenso) */
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
   /* Light (-45° e 40% de intensidade) + Transparência suave */
   background: linear-gradient(135deg,
@@ -132,8 +147,8 @@ body {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 18, 22, 0.35);
 
   /* 2. Frozen Intenso + Saturação elevada */
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
 
   /* 3. Light (-45°) - Borda Iluminada Direcional */
   border: 1px solid rgba(255, 255, 255, 0.10);
@@ -153,8 +168,8 @@ body {
   background: rgba(0, 0, 0, 0.1);
 
   /* 2. Frozen Intenso + Saturação */
-  backdrop-filter: blur(60px) saturate(180%);
-  -webkit-backdrop-filter: blur(60px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
 
   /* 3. Light (-45°) - Borda Iluminada Direcional */
   border: 1px solid rgba(255, 255, 255, 0.10);
@@ -174,8 +189,8 @@ body {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.025) 100%), rgba(18, 18, 22, 0.25);
 
   /* 2. Frozen Intenso + Saturação */
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
 
   /* 3. Light (-45°) - Borda Iluminada Direcional */
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -202,8 +217,8 @@ body {
 
 .glass-panel {
   background: rgba(18, 18, 18, 0.40);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
@@ -267,4 +282,56 @@ body {
 .stroke-text {
   -webkit-text-stroke: 1px rgba(240, 237, 238, 0.85);
   color: transparent;
+}.noise {
+  position: fixed;
+  top: -10rem;
+  left: -10rem;
+  width: calc(max(100vw, 100dvh) + 20rem);
+  height: calc(max(100vw, 100dvh) + 20rem);
+  z-index: 9999;
+  pointer-events: none;
+  background-position: 50%;
+  transform: translateZ(0);
+  animation: noise 2s steps(1) infinite;
+  background-image: url(/noise.png);
+  opacity: .3;
+  mix-blend-mode: hard-light;
+  background-repeat: repeat;
+}
+
+@keyframes noise {
+  0% { transform: translate3d(0, 9rem, 0) rotate(0); }
+  10% { transform: translate3d(-1rem, -4rem, 0) rotate(90deg); }
+  20% { transform: translate3d(-8rem, 2rem, 0) rotate(180deg); }
+  30% { transform: translate3d(9rem, -9rem, 0) rotate(90deg); }
+  40% { transform: translate3d(-2rem, 7rem, 0) rotate(0); }
+  50% { transform: translate3d(-9rem, -4rem, 0) rotate(90deg); }
+  60% { transform: translate3d(2rem, 6rem, 0) rotate(270deg); }
+  70% { transform: translate3d(7rem, -8rem, 0) rotate(0); }
+  80% { transform: translate3d(-9rem, 1rem, 0) rotate(180deg); }
+  90% { transform: translate3d(6rem, -5rem, 0) rotate(270deg); }
+  to { transform: translate3d(-7rem, 0, 0) rotate(360deg); }
+}
+
+/* Fluid Typography Classes */
+.text-heading-xxl {
+  font-size: clamp(2.5rem, 5vw + 1.5rem, 4.875rem);
+}
+
+.text-heading-xl {
+  font-size: clamp(2.25rem, 4vw + 1rem, 4rem);
+}
+
+.text-heading-lg {
+  font-size: clamp(1.875rem, 3vw + 1rem, 2.75rem);
+}
+/* Marquee Animation */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+  will-change: transform;
 }

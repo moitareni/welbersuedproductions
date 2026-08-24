@@ -95,31 +95,43 @@ export const AnimatedTrackInfo: React.FC<AnimatedTrackInfoProps> = ({ track }) =
   }, [displayTrack, track.id]);
 
   return (
-    <div ref={containerRef} className="w-full max-w-[860px] flex flex-col items-center">
+    <div ref={containerRef} className="w-full max-w-215 flex flex-col items-start md:items-center">
       
-      {/* Artista */}
-      <div className="w-full flex justify-center mb-3 pb-1 overflow-visible">
-        <span className="text-[10px] text-platinum/50 uppercase tracking-widest font-geologica pointer-events-none">
-          <SplitText text={displayTrack.artist || 'Detrito Espacial'} />
-        </span>
-      </div>
+      {/* Container que segura o Título e Artista, com altura mínima estabilizada */}
+      <div className="w-full flex flex-col justify-start items-start md:items-center overflow-visible min-h-37.5 md:min-h-55">
+        
+        {/* Artista (Desktop: Acima do Título) */}
+        <div className="w-full hidden md:flex justify-start md:justify-center mb-2 overflow-visible">
+          <span className="text-[10px] md:text-xs text-platinum/50 uppercase tracking-widest font-geologica pointer-events-none text-left md:text-center font-bold">
+            <SplitText text={displayTrack.artist || 'Detrito Espacial'} />
+          </span>
+        </div>
 
-      {/* Título Principal */}
-      <div className="w-full pb-[15px] flex justify-center overflow-visible">
-        <h2 
-          className="text-brand-red font-cygrotesk font-black text-4xl sm:text-5xl md:text-[64px] leading-[0.85] text-center uppercase whitespace-pre-line pointer-events-auto" 
-          style={{ textShadow: '0px 4px 10px rgba(0,0,0,0.5)' }}
-        >
-          {/* Ao separar as palavras por espaços reais, mantemos a quebra de linha natural do flex/text-center, 
-              mas animamos os caracteres. Para quebra de linha automática funcionar perfeitamente,
-              separamos por palavras primeiro, e depois em letras. */}
-          {displayTrack.title.split(' ').map((word, wIdx, arr) => (
-            <React.Fragment key={wIdx}>
-              <SplitText text={word} />
-              {wIdx < arr.length - 1 && <span className="inline-block" style={{ width: '0.25em' }}>&nbsp;</span>}
-            </React.Fragment>
-          ))}
-        </h2>
+        {/* Título Principal */}
+        <div className="w-full pb-0.5 flex justify-start md:justify-center overflow-visible">
+          <h2 
+            className="text-brand-red font-cygrotesk font-black text-heading-xl leading-[0.85] text-left md:text-center uppercase whitespace-pre-line pointer-events-auto" 
+            style={{ textShadow: '0px 4px 10px rgba(0,0,0,0.5)' }}
+          >
+            {/* Ao separar as palavras por espaços reais, mantemos a quebra de linha natural do flex/text-center, 
+                mas animamos os caracteres. Para quebra de linha automática funcionar perfeitamente,
+                separamos por palavras primeiro, e depois em letras. */}
+            {displayTrack.title.split(' ').map((word, wIdx, arr) => (
+              <React.Fragment key={wIdx}>
+                <SplitText text={word} />
+                {wIdx < arr.length - 1 && <span className="inline-block" style={{ width: '0.25em' }}>&nbsp;</span>}
+              </React.Fragment>
+            ))}
+          </h2>
+        </div>
+
+        {/* Artista (Mobile: Abaixo do Título) */}
+        <div className="w-full flex md:hidden justify-start md:justify-center mt-2 overflow-visible">
+          <span className="text-[10px] md:text-xs text-platinum/50 uppercase tracking-widest font-geologica pointer-events-none text-left md:text-center font-bold">
+            <SplitText text={displayTrack.artist || 'Detrito Espacial'} />
+          </span>
+        </div>
+
       </div>
 
     </div>
