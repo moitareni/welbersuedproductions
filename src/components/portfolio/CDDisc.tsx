@@ -21,7 +21,7 @@ export const CDDisc: React.FC<CDDiscProps> = ({
     if (!tweenRef.current) {
       // Cria a animação principal apenas uma vez
       tweenRef.current = gsap.to(discRef.current, {
-        rotation: '+=360',
+        rotation: '-=360',
         duration: 5,
         repeat: -1,
         ease: 'none',
@@ -50,7 +50,10 @@ export const CDDisc: React.FC<CDDiscProps> = ({
 
   useEffect(() => {
     return () => {
-      if (tweenRef.current) tweenRef.current.kill();
+      if (tweenRef.current) {
+        tweenRef.current.kill();
+        tweenRef.current = null;
+      }
     };
   }, []);
 

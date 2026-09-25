@@ -41,7 +41,7 @@ export const PortfolioSection: React.FC = () => {
 
     if (!bgSunTween.current) {
       bgSunTween.current = gsap.to(backgroundSunRef.current, {
-        rotation: '-=360',
+        rotation: '+=360',
         duration: 25,
         ease: 'none',
         repeat: -1,
@@ -69,7 +69,10 @@ export const PortfolioSection: React.FC = () => {
 
   useEffect(() => {
     return () => {
-      if (bgSunTween.current) bgSunTween.current.kill();
+      if (bgSunTween.current) {
+        bgSunTween.current.kill();
+        bgSunTween.current = null;
+      }
     };
   }, []);
 
