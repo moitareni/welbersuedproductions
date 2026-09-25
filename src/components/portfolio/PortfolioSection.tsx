@@ -1,64 +1,117 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useAudio } from '../../context/AudioContext';
 import { TRACKS } from '../../data/tracks';
-import { CDPlayer3D } from './CDPlayer3D';
-import { LogoSpotify } from '../icons/LogoSpotify';
+import { CDCarousel } from './CDCarousel';
+import { AnimatedTrackHeader } from './AnimatedTrackHeader';
+import { AnimatedTrackServices } from './AnimatedTrackServices';
 import { RecordingBadge } from '../about/RecordingBadge';
-import { AnimatedTrackInfo } from './AnimatedTrackInfo';
+import { SkipBack, SkipForward, Play, Pause } from 'lucide-react';
 import gsap from 'gsap';
 
 export const PortfolioSection: React.FC = () => {
-  const { currentTrack, isPlaying, togglePlay, nextTrack, playTrack, currentTime, duration, seek } = useAudio();
-  const backgroundSunRef = useRef<HTMLImageElement>(null);
+  const {
+    currentTrack,
+    currentTrackIndex,
+    isPlaying,
+    togglePlay,
+    nextTrack,
+    prevTrack,
+    playTrack,
+    currentTime,
+    duration,
+    seek,
+  } = useAudio();
 
-  // Block interactions during 3D model transitions
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const backgroundSunRef = useRef<HTMLImageElement>(null);
+  const bgSunTween = useRef<gsap.core.Tween | null>(null);
 
   // Real progress calculation
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   const formatTime = (time: number) => {
-    if (isNaN(time)) return '0:00';
+    if (isNaN(time) || time < 0) return '0:00';
     const mins = Math.floor(time / 60);
     const secs = Math.floor(time % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Background Sun rotation logic
+  // Background Sun rotation logic (subtle ambient movement)
   useEffect(() => {
     if (!backgroundSunRef.current) return;
 
-    if (isPlaying) {
-      gsap.to(backgroundSunRef.current, {
+    if (!bgSunTween.current) {
+      bgSunTween.current = gsap.to(backgroundSunRef.current, {
         rotation: '-=360',
-        duration: 20,
+        duration: 25,
         ease: 'none',
         repeat: -1,
-        overwrite: 'auto'
+        force3D: true,
       });
+
+      if (!isPlaying) {
+        bgSunTween.current.timeScale(0).pause();
+      }
+    }
+
+    if (isPlaying) {
+      bgSunTween.current.play();
+      gsap.to(bgSunTween.current, { timeScale: 1, duration: 1.5, overwrite: true });
     } else {
-      gsap.to(backgroundSunRef.current, {
-        rotation: '-=30',
-        duration: 2,
+      gsap.to(bgSunTween.current, { 
+        timeScale: 0, 
+        duration: 2.5, 
         ease: 'power2.out',
-        overwrite: 'auto'
+        overwrite: true,
+        onComplete: () => bgSunTween.current?.pause() 
       });
     }
   }, [isPlaying]);
 
+  useEffect(() => {
+    return () => {
+      if (bgSunTween.current) bgSunTween.current.kill();
+    };
+  }, []);
+
   return (
     <section
       id="portfolio"
-      className="relative w-full h-screen bg-onyx overflow-hidden font-geologica"
+      className="relative z-30 w-full min-h-screen bg-transparent font-geologica flex flex-col justify-between py-12 md:py-16 select-none"
     >
-      {/* Background Sun Graphic Element */}
+      {/* Top Bleeding Glow */}
+      <div
+        className="absolute -top-[400px] left-1/2 -translate-x-1/2 w-[800px] md:w-[1200px] h-[800px] pointer-events-none z-0"
+        style={{
+          background: 'radial-gradient(circle at center, rgba(255, 0, 0, 0.08) 0%, transparent 65%)',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Bottom Bleeding Glow */}
+      <div
+        className="absolute -bottom-[400px] left-1/2 -translate-x-1/2 w-[800px] md:w-[1200px] h-[800px] pointer-events-none z-0"
+        style={{
+          background: 'radial-gradient(circle at center, rgba(255, 0, 0, 0.08) 0%, transparent 65%)',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Central Ambient Glow */}
+      <div
+        className="absolute inset-0 pointer-events-none z-0"
+        style={{
+          background: 'radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.03) 0%, transparent 65%)',
+        }}
+      />
+
+      {/* Background Sun Graphic Element (Subtle Ambient Behind Carousel) */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden select-none z-0 opacity-5">
         <img
           ref={backgroundSunRef}
           src="/assets/SUN-GRAPHIC-ELEMENT.svg"
           alt=""
           aria-hidden="true"
-          className="w-[110vw] md:w-[75vw] max-w-200 select-none opacity-40"
+          className="w-[110vw] md:w-[70vw] max-w-200 select-none opacity-30"
           style={{ willChange: 'transform' }}
         />
       </div>
@@ -69,196 +122,209 @@ export const PortfolioSection: React.FC = () => {
           src="/assets/pontilhado-portfolio.webp"
           alt=""
           aria-hidden="true"
-          className="w-full h-full object-contain object-center select-none opacity-50"
+          className="w-full h-full object-cover object-center select-none opacity-40"
         />
       </div>
 
-      {/* 1. Identificação no canto superior esquerdo (grid aligned) */}
-      <div className="absolute top-[90px] w-full px-6 md:px-12 lg:px-16 z-20 pointer-events-none">
-        <div className="grid grid-cols-12 gap-4 md:gap-6 lg:gap-8">
-          <div className="col-span-12 flex items-center">
-            <RecordingBadge text="SÓ OS SELECIONADOS" variant="minimal" />
-          </div>
+      {/* TOP HEADER: Dot + "SÓ OS SELECIONADOS" */}
+      <div className="relative z-20 w-full px-6 md:px-12 lg:px-16 hidden md:flex items-center justify-between">
+        <div className="flex items-center">
+          <RecordingBadge text="SÓ OS SELECIONADOS" variant="minimal" />
         </div>
       </div>
 
-      {/* 2. Bloco central superior (Animado) */}
-      <div className="absolute top-[130px] md:top-[150px] left-1/2 -translate-x-1/2 flex flex-col items-center z-30 pointer-events-none px-4 w-full">
-        <AnimatedTrackInfo track={currentTrack} />
-
-        {/* Botões - Mobile Only */}
-        <div className="flex md:hidden items-center gap-3 mt-6 pointer-events-auto">
-          <button
-            onClick={togglePlay}
-            className="flex items-center justify-center bg-platinum text-onyx h-[28px] px-5 rounded-[2px] gap-2 transition-colors hover:bg-brand-red hover:text-platinum"
-          >
-            {isPlaying ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
-            ) : (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-            )}
-            <span className="text-[11px] font-bold uppercase tracking-wider font-geologica">Play</span>
-          </button>
-          <button
-            onClick={() => { if (!isTransitioning) nextTrack(); }}
-            className={`flex items-center justify-center bg-platinum text-onyx h-[28px] px-5 rounded-[2px] gap-2 transition-all duration-300 ${isTransitioning ? 'opacity-50' : 'opacity-100 hover:bg-brand-red hover:text-platinum'}`}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" /></svg>
-            <span className="hidden sm:inline text-[11px] font-bold uppercase tracking-wider font-geologica">Próxima Música</span>
-          </button>
-          <a
-            href={currentTrack.spotifyUrl} target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center border border-platinum/50 text-platinum h-[28px] px-5 rounded-[2px] gap-2 hover:bg-white/10 transition-colors"
-          >
-            <LogoSpotify className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline text-[11px] font-bold uppercase tracking-wider font-geologica">Spotify</span>
-          </a>
-        </div>
-      </div>
-
-      {/* 3. Elemento visual central (3D CD Player) */}
-      <div className="absolute inset-0 hidden md:flex items-center justify-center z-10 pt-[120px] pointer-events-none">
-        <div className="w-full max-w-[800px] h-[60vh] pointer-events-auto">
-          <CDPlayer3D
-            onTransitionStart={() => setIsTransitioning(true)}
-            onTransitionEnd={() => setIsTransitioning(false)}
-          />
-        </div>
-      </div>
-
-      {/* BOTTOM SECTION */}
-      <div className="absolute inset-x-0 bottom-0 pb-[40px] md:pb-[80px] z-20 pointer-events-none min-h-[220px] flex flex-col justify-end">
-        {/* Container para as pontas esquerda e direita usando grid 12 */}
-        <div className="w-full px-6 md:px-12 lg:px-16 flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-6 lg:gap-8 justify-end md:items-end pointer-events-none">
-
-          {/* 4. Lista de faixas - Reduzida a largura para não invadir o player */}
-          <div className="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col gap-2 pointer-events-auto pb-1 w-full max-w-full md:max-w-[320px] xl:max-w-[360px]">
-            {TRACKS.map((track, idx) => {
-              const isActive = track.id === currentTrack.id;
-              return (
-                <button
-                  key={track.id}
-                  onClick={() => {
-                    if (isTransitioning) return;
-                    if (!isActive) playTrack(idx);
-                  }}
-                  className={`flex items-center w-full group transition-all duration-300 gap-3 md:gap-0 ${isTransitioning ? 'opacity-50' : 'opacity-100'}`}
-                >
-                  <img src="/assets/SUN-GRAPHIC-ELEMENT.svg" className={`w-3 h-3 md:hidden transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-30 group-hover:opacity-60'}`} alt="" />
-                  <span
-                    className={`text-[10px] uppercase tracking-wider whitespace-nowrap text-left font-geologica transition-colors duration-300 ${isActive ? 'text-platinum font-semibold' : 'text-platinum/40 group-hover:text-platinum/70'
-                      }`}
-                  >
-                    {track.title}
-                  </span>
-                  <div
-                    className={`hidden md:block flex-grow h-[1px] mx-4 transition-colors duration-300 ${isActive ? 'bg-brand-red' : 'bg-platinum/20 group-hover:bg-platinum/40'
-                      }`}
-                  />
-                  <span
-                    className={`hidden md:block text-[10px] font-geologica font-medium text-right shrink-0 transition-colors duration-300 ${isActive ? 'text-platinum' : 'text-platinum/40'
-                      }`}
-                  >
-                    {idx + 1}.
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 6. Texto decorativo (Serviços Dinâmicos) */}
-          <div className="flex col-span-12 lg:col-span-3 lg:col-start-10 flex-col items-start md:items-end pointer-events-none gap-2 md:gap-3 pb-1 w-full mt-2 md:mt-0">
-            {currentTrack.services?.map((service, idx) => (
-              <div key={idx} className="flex items-center justify-start md:justify-end w-full gap-4">
-                <div className="h-[1px] bg-platinum/20 w-8 sm:w-16 md:hidden" />
+      {/* MAIN CONTENT AREA: ABSOLUTE CENTRALIZATION DIAGRAMATION */}
+      <div className="relative z-20 w-full px-6 md:px-10 lg:px-14 my-auto flex items-center justify-center min-h-[450px]">
+        
+        {/* LEFT COLUMN: Tracklist (Alinhado mais ao topo junto ao título, como no mockup) */}
+        <div className="hidden lg:flex flex-col gap-3.5 z-30 absolute left-6 md:left-10 lg:left-14 top-[5%] md:top-[8%] lg:top-[12%] w-[22%] max-w-[280px]">
+          {TRACKS.map((track, idx) => {
+            const isActive = idx === currentTrackIndex;
+            return (
+              <button
+                key={track.id}
+                onClick={() => playTrack(idx)}
+                className="flex items-center w-full group py-1 text-left transition-all duration-200 cursor-pointer"
+              >
                 <span
-                  className={`font-geologica font-black text-heading-lg uppercase tracking-wider text-transparent stroke-text leading-[0.85] whitespace-nowrap transition-opacity duration-300 ${isTransitioning ? 'opacity-0' : 'opacity-20'}`}
+                  className={`text-[9.5px] xl:text-[10px] uppercase tracking-wider font-geologica shrink-0 whitespace-nowrap transition-colors duration-200 ${
+                    isActive
+                      ? 'text-white font-bold'
+                      : 'text-platinum/50 group-hover:text-platinum'
+                  }`}
                 >
-                  {service}
+                  {track.title}
                 </span>
-              </div>
-            ))}
-          </div>
+
+                {/* Connecting Red Line */}
+                <div
+                  className={`grow h-[1px] mx-3 transition-all duration-200 ${
+                    isActive
+                      ? 'bg-brand-red opacity-100'
+                      : 'bg-brand-red/35 group-hover:bg-brand-red/70'
+                  }`}
+                />
+
+                <span
+                  className={`text-[10px] xl:text-[11px] font-geologica shrink-0 transition-colors duration-200 ${
+                    isActive
+                      ? 'text-brand-red font-bold'
+                      : 'text-platinum/50 group-hover:text-platinum'
+                  }`}
+                >
+                  {idx + 1}.
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* 5. Barra de reprodução e botões (Center Absolute para garantir centro perfeito) */}
-        {/* A margem bottom-[80px] alinha a base (a barra) perfeitamente com a base da lista e do texto */}
-        <div className="absolute bottom-[20px] md:bottom-[80px] left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-auto w-full max-w-[480px] px-6 md:px-0">
+        {/* CENTER COLUMN: Track Header + 5-CD Carousel + Controls & Progress */}
+        <div className="flex flex-col items-center justify-center text-center z-20 w-full max-w-[900px]">
+          
+          {/* Track Header: Artist, Title and Streaming Icons managed by AnimatedTrackHeader */}
+          <AnimatedTrackHeader track={currentTrack} />
 
-          {/* Botões movidos para cá, em cima da barra */}
-          <div className="hidden md:flex items-center gap-3 mb-6">
-            {/* PLAY Button */}
+          {/* 5-CD Horizontal Carousel */}
+          <div className="w-full my-1 flex items-center justify-center relative z-10">
+            <CDCarousel
+              tracks={TRACKS}
+              currentIndex={currentTrackIndex}
+              isPlaying={isPlaying}
+              onSelectTrack={(idx) => playTrack(idx)}
+            />
+          </div>
+
+          {/* Audio Controls (Prev, Play/Pause, Next) */}
+          <div className="flex items-center gap-3 mt-1 lg:mt-2 mb-2 relative z-30">
+            {/* Prev Button */}
+            <button
+              onClick={prevTrack}
+              title="Faixa Anterior"
+              className="group relative overflow-hidden w-10 h-8 md:w-11 md:h-9 bg-transparent border border-white rounded-[4px] flex items-center justify-center transition-colors duration-500 active:scale-95 shadow-md cursor-pointer"
+            >
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] aspect-square bg-white rounded-full scale-100 group-hover:scale-0 transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] z-0"></div>
+              <div className="relative z-10 flex items-center justify-center w-full h-full text-onyx group-hover:text-white transition-colors duration-500">
+                <SkipBack className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current stroke-current" />
+              </div>
+            </button>
+
+            {/* Play/Pause Button */}
             <button
               onClick={togglePlay}
-              className="flex items-center justify-center bg-platinum text-onyx h-[28px] px-5 rounded-[2px] gap-2 transition-colors hover:bg-brand-red hover:text-platinum"
+              title={isPlaying ? 'Pausar' : 'Reproduzir'}
+              className="group relative overflow-hidden px-5 md:px-6 h-8 md:h-9 bg-transparent border border-white rounded-[4px] flex items-center justify-center transition-colors duration-500 active:scale-95 shadow-md cursor-pointer min-w-[90px] md:min-w-[100px]"
             >
-              {isPlaying ? (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                </svg>
-              ) : (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              )}
-              <span className="text-[11px] font-bold uppercase tracking-wider font-geologica">Play</span>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] aspect-square bg-white rounded-full scale-100 group-hover:scale-0 transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] z-0"></div>
+              <div className="relative z-10 flex items-center justify-center gap-2 w-full h-full text-onyx group-hover:text-white transition-colors duration-500">
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 fill-current stroke-current" />
+                    <span className="text-[11px] md:text-[12px] font-geologica font-bold tracking-wider uppercase text-current">
+                      Pause
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 fill-current stroke-current ml-0.5" />
+                    <span className="text-[11px] md:text-[12px] font-geologica font-bold tracking-wider uppercase text-current">
+                      Play
+                    </span>
+                  </>
+                )}
+              </div>
             </button>
 
-            {/* NEXT Button */}
+            {/* Next Button */}
             <button
-              onClick={() => {
-                if (isTransitioning) return;
-                nextTrack();
-              }}
-              className={`flex items-center justify-center bg-platinum text-onyx h-[28px] px-5 rounded-[2px] gap-2 transition-all duration-300 ${isTransitioning ? 'opacity-50' : 'opacity-100 hover:bg-brand-red hover:text-platinum'
-                }`}
+              onClick={nextTrack}
+              title="Próxima Faixa"
+              className="group relative overflow-hidden w-10 h-8 md:w-11 md:h-9 bg-transparent border border-white rounded-[4px] flex items-center justify-center transition-colors duration-500 active:scale-95 shadow-md cursor-pointer"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
-              </svg>
-              <span className="text-[11px] font-bold uppercase tracking-wider font-geologica">Próxima Música</span>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] aspect-square bg-white rounded-full scale-100 group-hover:scale-0 transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] z-0"></div>
+              <div className="relative z-10 flex items-center justify-center w-full h-full text-onyx group-hover:text-white transition-colors duration-500">
+                <SkipForward className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current stroke-current" />
+              </div>
             </button>
+          </div>
 
-            {/* SPOTIFY Button */}
-            <a
-              href={currentTrack.spotifyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center border border-platinum/50 text-platinum h-[28px] px-5 rounded-[2px] gap-2 hover:bg-white/10 transition-colors"
+          {/* Scrubber Timeline & Timestamps */}
+          <div className="w-full max-w-[380px] md:max-w-[460px] flex flex-col items-center px-4 relative z-30">
+            <div
+              className="w-full h-[2px] bg-white/25 rounded-full relative cursor-pointer group py-1.5"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const newProgress = Math.max(0, Math.min(1, clickX / rect.width));
+                if (duration > 0) seek(newProgress * duration);
+              }}
             >
-              <LogoSpotify className="w-4 h-4 shrink-0" />
-              <span className="text-[11px] font-bold uppercase tracking-wider font-geologica">Spotify</span>
-            </a>
-          </div>
-
-          {/* Container da linha da timeline */}
-          <div className="w-full h-[1px] bg-platinum/20 relative cursor-pointer" onClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const newProgress = (x / rect.width) * 100;
-            if (duration > 0) seek((newProgress / 100) * duration);
-          }}>
-            {/* Progress fill */}
-            <div className="absolute left-0 top-0 bottom-0 bg-platinum" style={{ width: `${progress}%` }}></div>
-            {/* Progress handle */}
-            <div className="absolute top-1/2 -translate-y-1/2 w-[3px] h-[7px] bg-platinum transition-all duration-75" style={{ left: `${progress}%` }}></div>
-
-            {/* Time below the line - posicionado absolutamente para "pendurar" fora do alinhamento da base */}
-            <div className="absolute top-[1px] left-1/2 -translate-x-1/2 pt-3 pointer-events-none">
-              <span className="text-[10px] text-platinum/50 tracking-widest font-geologica whitespace-nowrap">
-                {formatTime(currentTime)} / {formatTime(duration)}
-              </span>
+              {/* Progress Line */}
+              <div
+                className="h-[2px] bg-white rounded-full relative"
+                style={{ width: `${progress}%` }}
+              >
+                {/* Thumb Handle */}
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[3px] h-[9px] bg-white rounded-full transition-transform group-hover:scale-125" />
+              </div>
             </div>
+
+            {/* Time Indicator */}
+            <span className="text-[10px] md:text-[11px] font-geologica tracking-widest text-platinum/60 mt-1.5">
+              {formatTime(currentTime)} / {formatTime(duration || currentTrack.duration)}
+            </span>
           </div>
+
         </div>
+
+        {/* RIGHT COLUMN: Services in Monumental Outline Typography (Absolute on Right) */}
+        <AnimatedTrackServices track={currentTrack} />
+
       </div>
 
-      <style>{`
-        .stroke-text {
-          -webkit-text-stroke: 1px rgba(240, 237, 238, 1);
-          color: transparent;
-        }
-      `}</style>
+      {/* MOBILE ONLY: Vertical Tracklist at Bottom */}
+      <div className="flex lg:hidden flex-col gap-2 w-full px-6 mt-4 mb-6 z-20 max-w-[400px] mx-auto">
+        {TRACKS.map((track, idx) => {
+          const isActive = idx === currentTrackIndex;
+          return (
+            <button
+              key={track.id}
+              onClick={() => playTrack(idx)}
+              className="flex items-center w-full group py-0.5 text-left transition-all duration-200 cursor-pointer"
+            >
+              <span
+                className={`text-[8.5px] uppercase tracking-wider font-geologica shrink-0 whitespace-nowrap transition-colors duration-200 ${
+                  isActive
+                    ? 'text-white font-bold'
+                    : 'text-platinum/50 group-hover:text-platinum'
+                }`}
+              >
+                {track.title}
+              </span>
+
+              {/* Connecting Red Line */}
+              <div
+                className={`grow h-[1px] mx-2 transition-all duration-200 ${
+                  isActive
+                    ? 'bg-brand-red opacity-100'
+                    : 'bg-brand-red/35 group-hover:bg-brand-red/70'
+                }`}
+              />
+
+              <span
+                className={`text-[9px] font-geologica shrink-0 transition-colors duration-200 ${
+                  isActive
+                    ? 'text-brand-red font-bold'
+                    : 'text-platinum/50 group-hover:text-platinum'
+                }`}
+              >
+                {idx + 1}.
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
     </section>
   );
 };

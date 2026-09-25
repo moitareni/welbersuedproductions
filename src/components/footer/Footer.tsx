@@ -5,6 +5,20 @@ interface FooterProps {
   onOpenContact?: () => void;
 }
 
+const SplitText = ({ text }: { text: string }) => (
+  <span className="inline-block">
+    {text.split('').map((char, i) => (
+      <span 
+        key={i} 
+        className="inline-block footer-split-char will-change-transform opacity-0" 
+        style={{ minWidth: char === ' ' ? '0.25em' : 'auto' }}
+      >
+        {char === ' ' ? '\u00A0' : char}
+      </span>
+    ))}
+  </span>
+);
+
 export const Footer: React.FC<FooterProps> = () => {
   const footerRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -16,23 +30,24 @@ export const Footer: React.FC<FooterProps> = () => {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      // Animação de reveal dos links
-      gsap.fromTo(
-        contentRef.current!.children,
+      // Animação direta e suave dos itens das colunas (mesma usada no artista e serviços da track)
+      const items = contentRef.current!.querySelectorAll('.footer-anim-item');
+      
+      gsap.fromTo(items, 
         {
-          y: 30,
+          y: 10,
           opacity: 0,
         },
         {
           y: 0,
           opacity: 1,
-          duration: 1,
-          stagger: 0.1,
-          ease: 'power3.out',
+          duration: 0.5,
+          stagger: 0.05,
+          ease: 'power2.out',
           scrollTrigger: {
             trigger: footerRef.current,
             start: 'top 90%',
-          },
+          }
         }
       );
 
@@ -84,7 +99,7 @@ export const Footer: React.FC<FooterProps> = () => {
           
           {/* Explore */}
           <div className="flex flex-col gap-4 items-start text-left md:justify-self-start">
-            <span className="text-geologica-thin text-[10px] md:text-xs text-platinum/50 mb-1 tracking-[0.2em] uppercase">Explore</span>
+            <span className="footer-anim-item text-geologica-thin text-[10px] md:text-xs text-platinum/50 mb-1 tracking-[0.2em] uppercase opacity-0">Explore</span>
             <div className="flex flex-col gap-2 md:gap-3 items-start">
               {[
                 { label: 'Home', target: 'hero' },
@@ -99,7 +114,7 @@ export const Footer: React.FC<FooterProps> = () => {
                       scrollToTarget(item.target);
                     });
                   }}
-                  className="group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1 text-left"
+                  className="footer-anim-item group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1 text-left opacity-0"
                 >
                   {item.label}
                   <span className="absolute left-0 bottom-0 w-full border-b border-dashed border-current opacity-50 origin-right scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100 group-hover:origin-left" />
@@ -110,13 +125,13 @@ export const Footer: React.FC<FooterProps> = () => {
 
           {/* Socials */}
           <div className="flex flex-col gap-4 items-start text-left md:justify-self-center">
-            <span className="text-geologica-thin text-[10px] md:text-xs text-platinum/50 mb-1 tracking-[0.2em] uppercase">Socials</span>
+            <span className="footer-anim-item text-geologica-thin text-[10px] md:text-xs text-platinum/50 mb-1 tracking-[0.2em] uppercase opacity-0">Socials</span>
             <div className="flex flex-col gap-2 md:gap-3 items-start">
               {['Instagram', 'TikTok', 'Behance'].map((social) => (
                 <a
                   key={social}
                   href="#"
-                  className="group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1"
+                  className="footer-anim-item group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1 opacity-0"
                 >
                   {social}
                   <span className="absolute left-0 bottom-0 w-full border-b border-dashed border-current opacity-50 origin-right scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100 group-hover:origin-left" />
@@ -127,11 +142,11 @@ export const Footer: React.FC<FooterProps> = () => {
 
           {/* Contato */}
           <div className="flex flex-col gap-4 items-start md:items-end text-left md:text-right col-span-2 md:col-span-1 mt-4 md:mt-0 md:justify-self-end">
-            <span className="text-geologica-thin text-[10px] md:text-xs text-platinum/50 mb-1 tracking-[0.2em] uppercase">Contato</span>
+            <span className="footer-anim-item text-geologica-thin text-[10px] md:text-xs text-platinum/50 mb-1 tracking-[0.2em] uppercase opacity-0">Contato</span>
             <div className="flex flex-col gap-2 md:gap-3 items-start md:items-end">
               <a
                 href="mailto:welbersued@gmail.com"
-                className="group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1"
+                className="footer-anim-item group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1 opacity-0"
               >
                 welbersued@gmail.com
                 <span className="absolute left-0 md:left-auto md:right-0 bottom-0 w-full border-b border-dashed border-current opacity-50 origin-right scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100 group-hover:origin-left md:group-hover:origin-right" />
@@ -140,7 +155,7 @@ export const Footer: React.FC<FooterProps> = () => {
                 href="https://wa.me/5585992874444"
                 target="_blank"
                 rel="noreferrer"
-                className="group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1"
+                className="footer-anim-item group relative text-[10px] md:text-xs text-geologica-thin uppercase tracking-[0.2em] hover:text-white transition-colors w-fit pb-1 opacity-0"
               >
                 (85) 99287-4444
                 <span className="absolute left-0 md:left-auto md:right-0 bottom-0 w-full border-b border-dashed border-current opacity-50 origin-right scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100 group-hover:origin-left md:group-hover:origin-right" />

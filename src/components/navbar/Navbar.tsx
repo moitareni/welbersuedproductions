@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { gsap } from '../../utils/gsapSetup';
+import { gsap, ScrollTrigger } from '../../utils/gsapSetup';
 import { AnimatedOutlineButton } from '../ui/AnimatedOutlineButton';
 
 interface NavbarProps {
@@ -44,11 +44,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    let ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        start: 40,
+        end: 'max',
+        onToggle: (self) => setScrolled(self.isActive),
+      });
+    });
+    return () => ctx.revert();
   }, []);
 
   // Bloqueia o scroll do body quando o menu mobile está aberto
@@ -144,13 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             {/* Right: Contact CTA (Desktop Only) */}
             <div id="header-cta" className="hidden md:flex shrink-0 justify-end relative z-20">
               <AnimatedOutlineButton
-                onClick={() => {
-                  if (onOpenContact) {
-                    onOpenContact();
-                  } else {
-                    scrollToSection('conclusion');
-                  }
-                }}
+                href="https://wa.me/558882288063?text=Ol%C3%A1%20Welber%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto..."
                 className="text-[11px] uppercase tracking-[0.25em] font-normal px-6 py-2.5 rounded-full"
               >
                 <img
@@ -218,31 +215,26 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
           ))}
 
           <div className="overflow-hidden mt-8 w-full max-w-65">
-            <button
-              onClick={() => {
-                setIsMenuOpen(false);
-                setTimeout(() => {
-                  if (onOpenContact) {
-                    onOpenContact();
-                  } else {
-                    scrollToSection('conclusion');
-                  }
-                }, 500);
-              }}
-              className={`group flex items-center justify-center gap-3 px-6 py-4 rounded-[10px] bg-white text-onyx hover:bg-brand-red hover:text-white transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] w-full ${
+            <a
+              href="https://wa.me/558882288063?text=Ol%C3%A1%20Welber%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto..."
+              onClick={() => setIsMenuOpen(false)}
+              className={`group relative overflow-hidden flex items-center justify-center gap-3 px-6 py-4 rounded-[4px] bg-transparent border border-white transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] w-full ${
                 isMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
               }`}
               style={{ transitionDelay: isMenuOpen ? `${150 + NAV_ITEMS.length * 80}ms` : '0ms' }}
             >
-              <img
-                src="/assets/DOTTED-GRAPHIC-ELEMENT.svg"
-                alt=""
-                className="w-5 h-auto opacity-90 group-hover:brightness-0 group-hover:invert transition-all duration-300"
-              />
-              <span className="text-[11px] uppercase tracking-[0.25em] font-bold mt-0.5">
-                ENTRAR EM CONTATO
-              </span>
-            </button>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] aspect-square bg-white rounded-full scale-100 group-hover:scale-0 transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] z-0"></div>
+              <div className="relative z-10 flex items-center justify-center gap-3 w-full h-full text-onyx group-hover:text-white transition-colors duration-500">
+                <img
+                  src="/assets/DOTTED-GRAPHIC-ELEMENT.svg"
+                  alt=""
+                  className="w-5 h-auto opacity-90 transition-all duration-500 group-hover:brightness-0 group-hover:invert"
+                />
+                <span className="text-[11px] uppercase tracking-[0.25em] font-bold mt-0.5">
+                  ENTRAR EM CONTATO
+                </span>
+              </div>
+            </a>
           </div>
         </nav>
       </div>

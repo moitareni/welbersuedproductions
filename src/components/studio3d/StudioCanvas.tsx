@@ -5,6 +5,7 @@ import { StudioModel } from './StudioModel';
 
 interface StudioCanvasProps {
   scrollProgressRef: React.MutableRefObject<number>;
+  isVisible?: boolean;
 }
 
 function hasWebGLSupport(): boolean {
@@ -16,7 +17,7 @@ function hasWebGLSupport(): boolean {
   }
 }
 
-export const StudioCanvas: React.FC<StudioCanvasProps> = ({ scrollProgressRef }) => {
+export const StudioCanvas: React.FC<StudioCanvasProps> = ({ scrollProgressRef, isVisible = true }) => {
   const [supported, setSupported] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({ scrollProgressRef })
       <View className="w-full h-full">
         <PerspectiveCamera makeDefault position={[0, 0, 5.2]} fov={40} />
         <Suspense fallback={null}>
-          <StudioModel scrollProgressRef={scrollProgressRef} />
+          <StudioModel scrollProgressRef={scrollProgressRef} isVisible={isVisible} />
           <Preload all />
         </Suspense>
       </View>

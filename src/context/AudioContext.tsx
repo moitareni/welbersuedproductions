@@ -48,56 +48,54 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, [currentTrackIndex]);
 
-  // Update audio source when track changes if it wasn't done forcefully
+  // Synchronize audio element with state
   useEffect(() => {
-    if (audioRef.current && currentTrack.audioUrl && audioRef.current.src !== currentTrack.audioUrl) {
-      audioRef.current.src = currentTrack.audioUrl;
-      audioRef.current.load();
-      setCurrentTime(0);
-    }
-  }, [currentTrack]);
+    const audio = audioRef.current;
+    if (!audio || !currentTrack.audioUrl) return;
 
-  const playTrack = (index?: number) => {
-    const targetIndex = typeof index === 'number' ? index : currentTrackIndex;
+    const currentSrc = audio.src;
+    const newSrc = currentTrack.audioUrl;
     
-    if (typeof index === 'number' && index !== currentTrackIndex) {
-      setCurrentTrackIndex(targetIndex);
-      setIsPlaying(true);
-      if (audioRef.current && TRACKS[targetIndex].audioUrl) {
-        audioRef.current.src = TRACKS[targetIndex].audioUrl!;
-        audioRef.current.play().catch(e => console.error(e));
+    // Check if we need to change the track
+    if (!currentSrc.endsWith(newSrc)) {
+      audio.src = newSrc;
+      audio.load();
+      setCurrentTime(0);
+      
+      if (isPlaying) {
+        audio.play().catch(e => console.error("Error playing audio:", e));
       }
     } else {
-      if (audioRef.current) {
-        audioRef.current.play().catch(e => console.error(e));
+      // Track is already loaded, just sync play/pause state
+      if (isPlaying && audio.paused) {
+        audio.play().catch(e => console.error("Error playing audio:", e));
+      } else if (!isPlaying && !audio.paused) {
+        audio.pause();
       }
-      setIsPlaying(true);
     }
+  }, [currentTrack, isPlaying]);
+
+  const playTrack = (index?: number) => {
+    if (typeof index === 'number') {
+      setCurrentTrackIndex(index);
+    }
+    setIsPlaying(true);
   };
 
   const pauseTrack = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
     setIsPlaying(false);
   };
 
   const togglePlay = () => {
-    if (isPlaying) {
-      pauseTrack();
-    } else {
-      playTrack();
-    }
+    setIsPlaying(prev => !prev);
   };
 
   const nextTrack = () => {
-    const nextIndex = (currentTrackIndex + 1) % TRACKS.length;
-    playTrack(nextIndex);
+    setCurrentTrackIndex(prev => (prev + 1) % TRACKS.length);
   };
 
   const prevTrack = () => {
-    const prevIndex = (currentTrackIndex - 1 + TRACKS.length) % TRACKS.length;
-    playTrack(prevIndex);
+    setCurrentTrackIndex(prev => (prev - 1 + TRACKS.length) % TRACKS.length);
   };
 
   const seek = (time: number) => {

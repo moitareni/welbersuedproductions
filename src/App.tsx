@@ -47,7 +47,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!isSmootherReady) return;
 
-    let st: ScrollTrigger | null = null;
+    let animationCtx: gsap.Context | null = null;
 
     // We use a timeout to let React render the elements after isSmootherReady
     const timer = setTimeout(() => {
@@ -58,88 +58,152 @@ export const App: React.FC = () => {
       const headerNav = document.getElementById('header-nav');
 
       if (heroLogo && headerLogo && proxyLogo) {
-        // --- 1. Proxy Logo Animation ---
+        // --- GSAP Context for full lifecycle control ---
+        let ctx = gsap.context(() => {
+          // --- 1. Proxy Logo Animation ---
+          let cachedHeaderRect: DOMRect | null = null;
 
-        // Force initial state for proxy logo
-        gsap.set([proxyLogo, headerLogo], { opacity: 0 });
-        gsap.set(heroLogo, { clearProps: 'opacity' });
+          // Force initial state for proxy logo
+          gsap.set([proxyLogo, headerLogo], { opacity: 0 });
+          gsap.set(heroLogo, { clearProps: 'opacity' });
 
-        st = ScrollTrigger.create({
-          trigger: '#hero',
-          start: 'top top',
-          end: '+=450',
-          scrub: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-
-            // Handle Logo Transition
-            if (progress === 0) {
-              gsap.set([proxyLogo, headerLogo], { opacity: 0 });
-              gsap.set(heroLogo, { clearProps: 'opacity' });
-            } else if (progress === 1) {
-              gsap.set([proxyLogo, heroLogo], { opacity: 0 });
-              gsap.set(headerLogo, { opacity: 1 });
-            } else {
-              // Hide both original logos and show proxy
-              gsap.set([heroLogo, headerLogo], { opacity: 0 });
-              gsap.set(proxyLogo, { opacity: 1 });
-
-              // Get current rects
-              const heroRect = heroLogo.getBoundingClientRect();
-              const headerRect = headerLogo.getBoundingClientRect();
-
-              // Interpolate with the moving heroRect for a nice ease-out curve
-              const targetTop = heroRect.top + (headerRect.top - heroRect.top) * progress;
-              const targetLeft = heroRect.left + (headerRect.left - heroRect.left) * progress;
-              const targetWidth = heroRect.width + (headerRect.width - heroRect.width) * progress;
-
-              gsap.set(proxyLogo, {
-                top: targetTop,
-                left: targetLeft,
-                width: targetWidth,
-                height: 'auto'
-              });
-            }
-          }
-        });
-
-        // --- 2. Nav Items Animation ---
-        if (headerNav) {
-          // Both headerNav and headerLogo are fixed outside smooth-content, 
-          // so their natural bounds don't change with scroll.
-
-          // clear x first in case of re-runs
-          gsap.set(headerNav, { clearProps: 'x' });
-          const navRect = headerNav.getBoundingClientRect();
-          const headerRect = headerLogo.getBoundingClientRect();
-
-          // We want the nav items to start at the header logo's left edge
-          const startX = headerRect.left - navRect.left;
-
-          gsap.fromTo(headerNav,
-            {
-              x: startX,
-              opacity: 1 // Override opacity-0 class immediately
+          ScrollTrigger.create({
+            trigger: '#hero',
+            start: 'top top',
+            end: '+=450',
+            scrub: true,
+            onRefresh: () => {
+              cachedHeaderRect = headerLogo.getBoundingClientRect();
             },
-            {
-              x: 0,
-              opacity: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '#hero',
-                start: 'top top',
-                end: '+=450',
-                scrub: true
+            onUpdate: (self) => {
+              const progress = self.progress;
+
+              // Check if we are on mobile dynamically during the update
+              const isMobile = window.innerWidth < 768;
+
+              if (isMobile) {
+                // Mobile: Hero logo rola 100% natural com a página e proxy desativado.
+                gsap.set(heroLogo, { clearProps: 'opacity' });
+                gsap.set(proxyLogo, { opacity: 0 });
+
+                // Detecta se a logo do Hero já saiu de cena (passou para trás da navbar)
+                const heroRect = heroLogo.getBoundingClientRect();
+                const isOutOfScene = heroRect.bottom <= 65;
+
+                if (isOutOfScene) {
+                  // Aparição suave, fluida e elegante quando a logo do hero sai de cena
+                  if (headerLogo.dataset.state !== 'visible') {
+                    headerLogo.dataset.state = 'visible';
+                    gsap.fromTo(
+                      headerLogo,
+                      { y: -12, opacity: 0, scale: 0.92, filter: 'blur(4px)' },
+                      {
+                        y: 0,
+                        opacity: 1,
+                        scale: 1,
+                        filter: 'blur(0px)',
+                        duration: 0.55,
+                        ease: 'power3.out',
+                        clearProps: 'filter',
+                        overwrite: 'auto'
+                      }
+                    );
+                  }
+                } else {
+                  // Ao rolar de volta para cima e o Hero reaparecer, a logo da navbar sai suavemente
+                  if (headerLogo.dataset.state === 'visible') {
+                    headerLogo.dataset.state = 'hidden';
+                    gsap.to(headerLogo, {
+                      y: -10,
+                      opacity: 0,
+                      scale: 0.92,
+                      filter: 'blur(3px)',
+                      duration: 0.3,
+                      ease: 'power2.in',
+                      overwrite: 'auto'
+                    });
+                  } else if (!headerLogo.dataset.state) {
+                    headerLogo.dataset.state = 'hidden';
+                    gsap.set(headerLogo, { opacity: 0, y: -10, scale: 0.92 });
+                  }
+                }
+                return;
+              }
+
+              // --- DESKTOP LOGIC (100% intocável) ---
+              if (progress === 0) {
+                gsap.set([proxyLogo, headerLogo], { opacity: 0 });
+                gsap.set(heroLogo, { clearProps: 'opacity' });
+              } else if (progress === 1) {
+                gsap.set([proxyLogo, heroLogo], { opacity: 0 });
+                gsap.set(headerLogo, { opacity: 1 });
+              } else {
+                // Hide both original logos and show proxy
+                gsap.set([heroLogo, headerLogo], { opacity: 0 });
+                gsap.set(proxyLogo, { opacity: 1 });
+
+                const heroRect = heroLogo.getBoundingClientRect();
+                const headerRect = cachedHeaderRect || headerLogo.getBoundingClientRect();
+
+                const targetTop = heroRect.top + (headerRect.top - heroRect.top) * progress;
+                const targetLeft = heroRect.left + (headerRect.left - heroRect.left) * progress;
+                const targetWidth = heroRect.width + (headerRect.width - heroRect.width) * progress;
+
+                if (!proxyLogo.dataset.baseWidth) {
+                  gsap.set(proxyLogo, { top: 0, left: 0, width: 1000 });
+                  proxyLogo.dataset.baseWidth = "1000";
+                }
+
+                const scale = targetWidth / 1000;
+                gsap.set(proxyLogo, {
+                  x: targetLeft,
+                  y: targetTop,
+                  scale: scale
+                });
               }
             }
-          );
-        }
+          });
+
+          // --- 2. Nav Items Animation ---
+          if (headerNav) {
+            // Both headerNav and headerLogo are fixed outside smooth-content, 
+            // so their natural bounds don't change with scroll.
+
+            // clear x first in case of re-runs
+            gsap.set(headerNav, { clearProps: 'x' });
+            const navRect = headerNav.getBoundingClientRect();
+            const headerRect = headerLogo.getBoundingClientRect();
+
+            // We want the nav items to start at the header logo's left edge
+            const startX = headerRect.left - navRect.left;
+
+            gsap.fromTo(headerNav,
+              {
+                x: startX,
+                opacity: 1 // Override opacity-0 class immediately
+              },
+              {
+                x: 0,
+                opacity: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: '#hero',
+                  start: 'top top',
+                  end: '+=450',
+                  scrub: true
+                }
+              }
+            );
+          }
+        }); // End gsap.context
+
+        animationCtx = ctx; // Save context for cleanup
       }
     }, 250); // slight delay to ensure DOM is fully populated
 
     return () => {
       clearTimeout(timer);
-      if (st) st.kill();
+      if (animationCtx) animationCtx.revert();
     };
   }, [isSmootherReady]);
 
@@ -185,7 +249,7 @@ export const App: React.FC = () => {
         >
           <Suspense fallback={null}>
             {/* Shader Warm-up: Compila o PMREM e o cache de texturas do HDRI silenciosamente no background, evitando stutters no scroll */}
-            <Environment preset="studio" />
+            <Environment preset="apartment" />
           </Suspense>
           <View.Port />
         </Canvas>
@@ -201,12 +265,6 @@ export const App: React.FC = () => {
               <AboutSection isReady={isSmootherReady} />
               <div className="relative w-full">
                 <PortfolioSection />
-                {/* Ambient Red Glow between Portfolio Player and Testimonials 3D Room (Unclipped) */}
-                <div
-                  className="absolute -bottom-60 -left-16 sm:left-1/2 sm:-translate-x-1/2 w-200 md:w-300 h-200 md:h-300 rounded-full pointer-events-none z-20"
-                  style={{ background: 'radial-gradient(circle at center, rgba(255,0,0,0.06) 0%, transparent 65%)' }}
-                  aria-hidden="true"
-                />
               </div>
               <TestimonialsSection
                 onOpenContact={() => setIsContactOpen(true)}

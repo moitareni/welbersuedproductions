@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '../../utils/gsapSetup';
 import { StudioCanvas } from '../studio3d/StudioCanvas';
 import { GlassCard } from './GlassCard';
@@ -43,6 +43,17 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scrollProgressRef = useRef<number>(0);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    }, { rootMargin: '300px' });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   const quoteBadge1Ref = useRef<HTMLDivElement | null>(null);
   const quoteBadge2Ref = useRef<HTMLDivElement | null>(null);
@@ -147,9 +158,8 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
       id="testimonials"
       className="relative w-full h-screen bg-onyx-deep overflow-hidden select-none"
     >
-      {/* 3D Studio Canvas: Permanent Full-Screen Layer */}
       <div className="absolute inset-0 w-full h-full z-10 pointer-events-none">
-        {shouldRender3D && <StudioCanvas scrollProgressRef={scrollProgressRef} />}
+        {shouldRender3D && <StudioCanvas scrollProgressRef={scrollProgressRef} isVisible={isVisible} />}
       </div>
 
       {/* Decorative Dotted Texture Background */}
@@ -266,18 +276,21 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
               {/* Action CTA Button - Exactly like Header button */}
               <div className="pt-2 flex justify-center lg:justify-end">
-                <button
-                  onClick={onOpenContact}
-                  className="inline-flex items-center gap-2.5 bg-white text-onyx text-[11px] uppercase tracking-[0.25em] font-normal px-6 py-2.5 hover:bg-brand-red hover:text-white transition-colors duration-300"
+                <a
+                  href="https://wa.me/558882288063?text=Ol%C3%A1%20Welber%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto..."
+                  className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-transparent border border-white rounded-[4px] text-[11px] uppercase tracking-[0.25em] font-normal px-6 py-2.5 transition-colors duration-500"
                 >
-                  <img
-                    src="/assets/DOTTED-GRAPHIC-ELEMENT.svg"
-                    alt=""
-                    aria-hidden="true"
-                    className="w-5 h-auto"
-                  />
-                  <span>ENTRAR EM CONTATO</span>
-                </button>
+                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] aspect-square bg-white rounded-full scale-100 group-hover:scale-0 transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] z-0"></div>
+                  <div className="relative z-10 flex items-center justify-center gap-2.5 w-full h-full text-onyx group-hover:text-white transition-colors duration-500">
+                    <img
+                      src="/assets/DOTTED-GRAPHIC-ELEMENT.svg"
+                      alt=""
+                      aria-hidden="true"
+                      className="w-5 h-auto transition-all duration-500 group-hover:brightness-0 group-hover:invert"
+                    />
+                    <span>ENTRAR EM CONTATO</span>
+                  </div>
+                </a>
               </div>
             </div>
           </div>

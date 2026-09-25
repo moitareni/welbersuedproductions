@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { PreloaderSpectrumCanvas } from './PreloaderSpectrumCanvas';
+
 import { gsap } from '../../utils/gsapSetup';
 
 interface PreloaderProps {
@@ -69,8 +69,13 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       ref={containerRef}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-onyx text-platinum"
     >
-      <div className="absolute inset-0 w-full h-full">
-        <PreloaderSpectrumCanvas progress={progress} />
+      <div className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none">
+        <img 
+          src="/assets/SUN-GRAPHIC-ELEMENT.svg" 
+          alt="Loading" 
+          className="w-48 h-48 opacity-30 animate-spin"
+          style={{ animationDuration: '4s' }}
+        />
       </div>
       
       {/* Percentage Text placed below the canvas baseline which is at H*0.55 */}

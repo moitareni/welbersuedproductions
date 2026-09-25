@@ -26,10 +26,13 @@ export const HeroSpectrumCanvas: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    let animId: number = 0;
     let W = 0;
     let H = 0;
     let DPR = 1;
+    let canvasRectLeft = 0;
+    let canvasRectTop = 0;
+    let isVisible = true;
 
     const mouse = {
       x: window.innerWidth * 0.5,
@@ -70,6 +73,8 @@ export const HeroSpectrumCanvas: React.FC = () => {
     const handleResize = () => {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
+      canvasRectLeft = rect.left;
+      canvasRectTop = rect.top;
       W = rect.width || window.innerWidth;
       H = rect.height || 450;
       DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -83,10 +88,19 @@ export const HeroSpectrumCanvas: React.FC = () => {
     handleResize();
     window.addEventListener('resize', handleResize);
 
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !animId) {
+          animId = requestAnimationFrame(renderFrame);
+        }
+      });
+    }, { threshold: 0 });
+    observer.observe(canvas);
+
     const handlePointerMove = (e: MouseEvent | PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const localX = e.clientX - rect.left;
-      const localY = e.clientY - rect.top;
+      const localX = e.clientX - canvasRectLeft;
+      const localY = e.clientY - canvasRectTop;
 
       mouse.px = mouse.x;
       mouse.py = mouse.y;
@@ -100,10 +114,9 @@ export const HeroSpectrumCanvas: React.FC = () => {
     };
 
     const handlePointerDown = (e: MouseEvent | PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
       pulses.push({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
+        x: e.clientX - canvasRectLeft,
+        y: e.clientY - canvasRectTop,
         r: 0,
         a: 1,
       });
@@ -122,6 +135,11 @@ export const HeroSpectrumCanvas: React.FC = () => {
     };
 
     const renderFrame = () => {
+      if (!isVisible) {
+        animId = 0;
+        return;
+      }
+      
       t++;
       ctx.clearRect(0, 0, W, H);
 
@@ -283,7 +301,8 @@ export const HeroSpectrumCanvas: React.FC = () => {
     animId = requestAnimationFrame(renderFrame);
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId) cancelAnimationFrame(animId);
+      observer.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);

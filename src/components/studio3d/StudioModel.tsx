@@ -1,6 +1,6 @@
 import React, { useRef, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 // =========================================================================
@@ -38,27 +38,27 @@ export const STUDIO_3D_CONFIG = {
 
 interface StudioModelProps {
   scrollProgressRef: React.MutableRefObject<number>;
+  isVisible?: boolean;
 }
 
-// Preload the GLTF model
-useGLTF.preload('/assets/3d-model/scene.gltf');
+// Preload the optimized GLB model
+useGLTF.preload('/assets/3d-model/scene.glb');
 
-export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) => {
+export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef, isVisible = true }) => {
   const groupRef = useRef<THREE.Group | null>(null);
-  const { scene } = useGLTF('/assets/3d-model/scene.gltf');
+  const { scene } = useGLTF('/assets/3d-model/scene.glb');
+  const viewportWidth = useThree((state) => state.viewport.width);
+  const isMobile = viewportWidth < 5.5;
 
-  // Primary Overhead Warm Spotlight targeting the amp/guitar/mic stage area
+  // Primary Overhead Warm Spotlight targeting the amp/guitar/mic stage area (sem shadow pass para garantir 60 FPS)
   const spotLightObj = useMemo(() => {
-    const spot = new THREE.SpotLight('#ffaa38', 36);
+    const spot = new THREE.SpotLight('#ffaa38', 34);
     spot.position.set(0.72, 2.25, 0.38);
     spot.target.position.set(0.75, -1.25, 0.18);
     spot.angle = 0.62;
     spot.penumbra = 0.7;
     spot.decay = 1.5;
-    spot.castShadow = true;
-    spot.shadow.mapSize.set(1024, 1024);
-    spot.shadow.bias = -0.00015;
-    spot.shadow.radius = 4;
+    spot.castShadow = false;
     return spot;
   }, []);
 
@@ -112,6 +112,8 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
           branchId = 3;
         } else if (meshName.includes('cover_Material.004') || meshName.includes('cabinet_Material.002')) {
           branchId = 4;
+        } else if (meshName.includes('comp_Material.009') || meshName.includes('comp_knopka') || meshName.includes('mouse')) {
+          branchId = 19;
         } else if (meshName.includes('Plane.002_Material.002')) {
           branchId = 5;
         } else if (meshName.includes('Plane.002_Material.001')) {
@@ -145,16 +147,9 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
           else branchId = 174;
         }
 
-        // Aplicar configurações de shadow diretamente no mesh
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-
-        if (branchId === 1 || branchId === 2) {
-          mesh.castShadow = false;
-        } else if (branchId === 3) {
-          mesh.castShadow = false;
-          mesh.receiveShadow = false;
-        }
+        // Desativar shadow maps em tempo real para permitir renderização fluida a 60 FPS
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
 
         // Checar cache do material
         const cacheKey = `${originalMat.uuid}_${branchId}`;
@@ -177,8 +172,8 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
               mat.emissive = new THREE.Color('#ffffff');
               mat.emissiveIntensity = 3.6;
             } else {
-              mat.emissive = new THREE.Color('#00e5ff');
-              mat.emissiveIntensity = 2.8;
+              mat.emissive = new THREE.Color('#b200ff');
+              mat.emissiveIntensity = 3.2;
             }
             mat.roughness = 0.15;
             mat.metalness = 0.1;
@@ -259,6 +254,11 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
             mat.roughness = 0.85;
           } else if (branchId === 174) {
             mat.roughness = 0.85;
+          } else if (branchId === 19) {
+            mat.emissiveMap = null;
+            mat.emissive = new THREE.Color('#b200ff');
+            mat.emissiveIntensity = 2.5;
+            mat.roughness = 0.3;
           } else {
             mat.roughness = 0.75;
           }
@@ -277,7 +277,7 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
   const currentProgress = useRef(0);
 
   useFrame((state, delta) => {
-    if (!groupRef.current) return;
+    if (!groupRef.current || !isVisible) return;
 
     // Valor alvo recebido do ScrollTrigger
     const targetProgress = Math.min(Math.max(scrollProgressRef.current || 0, 0), 1);
@@ -302,9 +302,6 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
     const floatRotX = Math.sin(t * 0.8) * 0.015;
     const floatRotY = Math.cos(t * 0.9) * 0.025;
     const floatRotZ = Math.sin(t * 1.2) * 0.012;
-
-    // Responsive aspect ratio check
-    const isMobile = state.viewport.width < 5.5;
 
     // Get positions & scales
     const startPos = isMobile ? STUDIO_3D_CONFIG.mobile.initial.position : STUDIO_3D_CONFIG.initial.position;
@@ -338,78 +335,35 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef }) =
       <primitive object={normalizedModel} />
 
       {/* ========================================================================= */}
-      {/* 💡 1. WARM STAGE SPOTLIGHT (Right side: Amp, Guitar, Mic & Floor Pool)    */}
+      {/* 💡 ILUMINAÇÃO OTIMIZADA (4 FONTES ESTRATÉGICAS - 60 FPS CRAVADOS)        */}
       {/* ========================================================================= */}
-      {/* Primary Overhead Spotlight & its target */}
+      {/* 1. Spotlight Quente Principal (Palco, amplificador, guitarra, piso) */}
       <primitive object={spotLightObj} />
       <primitive object={spotLightObj.target} />
 
-      {/* Warm Stage Floor Pool Highlight (Creates the distinct golden amber pool) */}
+      {/* 2. Luz Ambiente Amarelada (Substituindo a antiga luz azulada forte) */}
       <pointLight
-        position={[0.75, -1.18, 0.22]}
-        color="#ff9e3b"
-        intensity={8.5}
+        position={[-0.8, 1.0, 0.5]}
+        color="#ffcc88"
+        intensity={isMobile ? 1.0 : 3.5}
         decay={2}
       />
 
-      {/* Warm Fill on Amp Face & Vintage Panel */}
+      {/* Luz Específica e Sutil do Monitor (Roxa) */}
       <pointLight
-        position={[0.68, 0.38, 0.38]}
-        color="#ff8818"
-        intensity={4.2}
+        position={[-0.65, -0.05, 0.40]}
+        color="#b200ff"
+        intensity={isMobile ? 2.5 : 8.5}
+        distance={isMobile ? 1.2 : 2.5}
         decay={2}
       />
 
-      {/* ========================================================================= */}
-      {/* 💡 2. COLD SYNTHWAVE EMISSIVE LIGHTS (Left side: Gamer Setup & Spill)    */}
-      {/* ========================================================================= */}
-      {/* Primary Cyan Glow from Left Monitor */}
-      <pointLight
-        position={[-0.72, 0.05, 0.38]}
-        color="#00f0ff"
-        intensity={6.5}
-        decay={2}
-      />
-
-      {/* Vibrant Magenta / Neon Purple Keyboard & Mousepad Spill */}
-      <pointLight
-        position={[-0.55, -0.22, 0.42]}
-        color="#d946ef"
-        intensity={6}
-        decay={2}
-      />
-
-      {/* Soft Cyan/Purple Floor Spill on Left Floor */}
-      <pointLight
-        position={[-1.0, -0.65, 0.65]}
-        color="#38bdf8"
-        intensity={3.2}
-        decay={2}
-      />
-
-      {/* Ambient Blue Fill around PC Tower */}
-      <pointLight
-        position={[-1.15, -0.1, 0.2]}
-        color="#818cf8"
-        intensity={2.4}
-        decay={2}
-      />
-
-      {/* ========================================================================= */}
-      {/* 💡 3. AMBIENT & RED WALLS FILL LIGHT                                     */}
-      {/* ========================================================================= */}
-      {/* Hemispheric Light: Deep dark crimson top to dark floor ground */}
+      {/* 3. Luz Ambiente Carmesim / Paredes Acústicas */}
       <hemisphereLight
-        args={['#460910', '#09080c', 0.72]}
+        args={['#550a12', '#09080c', 0.82]}
       />
 
-      {/* Subdued Global Ambient Light to preserve high drama shadows */}
-      <ambientLight
-        color="#ffffff"
-        intensity={0.16}
-      />
-
-      {/* Soft Rim Light on Top of Red Acoustic Walls */}
+      {/* 4. Directional Top Rim Light (Destaca a silhueta 3D sem custo de sombra) */}
       <directionalLight
         position={[0, 3.4, -1.6]}
         color="#700d19"
