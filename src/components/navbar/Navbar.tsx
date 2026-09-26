@@ -36,7 +36,7 @@ const NAV_ITEMS = [
   { label: 'HOME', target: 'hero' },
   { label: 'SOBRE', target: 'about' },
   { label: 'PORTFÓLIO', target: 'portfolio' },
-  { label: 'TESTEMUNHOS', target: 'testimonials' },
+  { label: 'TESTEMUNHOS', mobileLabel: 'CLIENTES', target: 'testimonials' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
@@ -47,8 +47,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
     let ctx = gsap.context(() => {
       ScrollTrigger.create({
         start: 40,
-        end: 'max',
-        onToggle: (self) => setScrolled(self.isActive),
+        onEnter: () => setScrolled(true),
+        onLeaveBack: () => setScrolled(false),
       });
     });
     return () => ctx.revert();
@@ -104,8 +104,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-60 transition-all duration-300 border-b ${
-          scrolled || isMenuOpen ? 'border-white/5 py-3' : 'border-transparent py-5'
+        className={`fixed top-0 left-0 right-0 z-60 transition-all duration-300 ${
+          scrolled || isMenuOpen ? 'py-3' : 'py-5'
         }`}
       >
         {/* Background layer separated to prevent backdrop-blur transition glitches when height changes */}
@@ -119,12 +119,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
         <div className="relative z-10 flex items-center justify-between px-6 md:px-12 lg:px-16 w-full">
           {/* Left: Logo */}
           <div className="shrink-0 flex items-center w-30 md:w-37.5">
-            <img
-              id="header-logo"
-              src="/assets/LOGO/LOGO.svg"
-              alt="Welber Sued"
-              className="w-24 sm:w-28 md:w-32 h-auto opacity-0" // opacity-0 initially for the scroll transition
-            />
+            <button
+              onClick={() => scrollToSection('hero')}
+              className="outline-none focus-visible:ring-2 focus-visible:ring-brand-red rounded-sm transition-transform hover:scale-105"
+              aria-label="Voltar para o topo"
+            >
+              <img
+                id="header-logo"
+                src="/assets/LOGO/LOGO.svg"
+                alt="Welber Sued"
+                className="w-24 sm:w-28 md:w-32 h-auto opacity-0 cursor-pointer" // opacity-0 initially for the scroll transition
+              />
+            </button>
           </div>
 
           {/* Right side container: Nav Items + CTA + Hamburger */}
@@ -167,18 +173,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
               aria-label="Toggle Menu"
             >
               <span
-                className={`block h-[1.5px] bg-white transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
-                  isMenuOpen ? 'w-6 translate-y-[7.5px] rotate-45' : 'w-7 group-hover:w-6'
+                className={`block h-[2px] bg-white transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+                  isMenuOpen ? 'w-6 translate-y-[7px] rotate-45' : 'w-7 group-hover:w-6'
                 }`}
               />
               <span
-                className={`block h-[1.5px] bg-white transition-all duration-300 ${
+                className={`block h-[2px] bg-white transition-all duration-300 ${
                   isMenuOpen ? 'w-6 opacity-0 scale-x-0' : 'w-5 group-hover:w-6 opacity-100 scale-x-100'
                 }`}
               />
               <span
-                className={`block h-[1.5px] bg-white transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
-                  isMenuOpen ? 'w-6 translate-y-[-7.5px] -rotate-45' : 'w-6'
+                className={`block h-[2px] bg-white transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+                  isMenuOpen ? 'w-6 translate-y-[-7px] -rotate-45' : 'w-6'
                 }`}
               />
             </button>
@@ -209,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
                 }}
                 className="block font-brand-title text-heading-xl uppercase tracking-widest text-platinum hover:text-brand-red transition-colors duration-300"
               >
-                <MenuAnimatedText text={item.label} />
+                <MenuAnimatedText text={item.mobileLabel || item.label} />
               </button>
             </div>
           ))}

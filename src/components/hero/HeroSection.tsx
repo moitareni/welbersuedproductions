@@ -99,7 +99,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
 
         {/* Base-aligned content wrapper */}
         <div className="relative z-10 w-full flex flex-col md:flex-row items-center md:items-end justify-center gap-7 md:gap-0 mt-16 md:mt-0">
-          
+
           {/* Subtitle */}
           <div className="relative md:absolute left-0 bottom-0 z-20 pointer-events-auto w-full md:w-auto">
             <p className="hero-subtitle text-platinum text-[12px] md:text-[13px] lg:text-sm leading-[1.6] md:leading-relaxed tracking-widest md:tracking-wider uppercase font-normal text-center md:text-left mx-auto md:mx-0">
@@ -169,13 +169,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
       <div className="order-4 relative z-20 shrink-0 w-full pb-6 md:pb-0 pt-4 md:pt-0 bg-onyx md:bg-transparent">
         {/* Mobile static text ("MIXAGEM • MASTERIZAÇÃO • GRAVAÇÃO") */}
         <div className="hero-marquee md:hidden w-full text-center">
-           <p className="text-[#888] text-[9px] tracking-[0.25em] font-medium flex justify-center items-center gap-2">
-             <span>MIXAGEM</span>
-             <span className="w-1 h-1 bg-[#888] rounded-full"></span>
-             <span>MASTERIZAÇÃO</span>
-             <span className="w-1 h-1 bg-[#888] rounded-full"></span>
-             <span>GRAVAÇÃO</span>
-           </p>
+          <p className="text-[#888] text-[9px] tracking-[0.25em] font-medium flex justify-center items-center gap-2">
+            <span>MIXAGEM</span>
+            <span className="w-1 h-1 bg-[#888] rounded-full"></span>
+            <span>MASTERIZAÇÃO</span>
+            <span className="w-1 h-1 bg-[#888] rounded-full"></span>
+            <span>GRAVAÇÃO</span>
+          </p>
         </div>
 
         {/* Desktop Marquee */}

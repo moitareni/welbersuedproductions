@@ -24,14 +24,14 @@ export const STUDIO_3D_CONFIG = {
   // Ajustes para Mobile (Telas pequenas)
   mobile: {
     initial: {
-      position: [0.1, 1, 0] as [number, number, number], // [X, Y, Z]
+      position: [0, 1.35, 0] as [number, number, number], // [X, Y, Z]
       rotation: [0.2, 1.2, 0] as [number, number, number],     // [rotX, rotY, rotZ]
-      scale: 0.5,
+      scale: 0.44,
     },
     final: {
-      position: [-0.5, 1, 0] as [number, number, number], // [X, Y, Z]
-      rotation: [0.150, 1.5, 0] as [number, number, number],      // [rotX, rotY, rotZ]
-      scale: 1.05,
+      position: [-0.15, 0.5, 2.2] as [number, number, number], // [X, Y, Z] foca no amp/guitarra mais à direita
+      rotation: [0.1, 1.8, 0] as [number, number, number],      // [rotX, rotY, rotZ]
+      scale: 0.55,
     },
   },
 };
@@ -277,10 +277,16 @@ export const StudioModel: React.FC<StudioModelProps> = ({ scrollProgressRef, isV
   const currentProgress = useRef(0);
 
   useFrame((state, delta) => {
-    if (!groupRef.current || !isVisible) return;
+    if (!groupRef.current) return;
+
+    // Hide 3D model immediately when user scrolls into the footer or out of the section
+    const rawProgress = scrollProgressRef.current || 0;
+    const isOutOfRange = rawProgress > 1.02 || rawProgress < -0.05;
+    groupRef.current.visible = isVisible && !isOutOfRange;
+    if (!groupRef.current.visible) return;
 
     // Valor alvo recebido do ScrollTrigger
-    const targetProgress = Math.min(Math.max(scrollProgressRef.current || 0, 0), 1);
+    const targetProgress = Math.min(Math.max(rawProgress, 0), 1);
 
     // Amortecimento (damp) extra para deixar o 3D "mais deslizante e fluido"
     // Um valor de lambda menor (ex: 3.5) aumenta a inércia, deixando mais deslizante

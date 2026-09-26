@@ -256,7 +256,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             {/* State B: Conclusion Final Narrative (Positioned Right, Enters upon scroll) */}
             <div
               ref={conclusionContentRef}
-              className="absolute max-w-xl w-full space-y-6 z-30 preserve-3d opacity-0 pointer-events-none flex flex-col items-center lg:items-end text-center lg:text-right"
+              className="absolute max-w-xl w-full space-y-4 lg:space-y-6 z-30 preserve-3d opacity-0 pointer-events-none flex flex-col items-center lg:items-end text-center lg:text-right bottom-6 md:bottom-10 lg:bottom-auto"
             >
               {/* Staggered 3D Headline - Strictly 2 lines */}
               <h2 className="font-brand-title text-heading-xxl text-brand-red leading-[1.05] tracking-tight uppercase preserve-3d text-center lg:text-right">

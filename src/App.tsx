@@ -67,101 +67,95 @@ export const App: React.FC = () => {
           gsap.set([proxyLogo, headerLogo], { opacity: 0 });
           gsap.set(heroLogo, { clearProps: 'opacity' });
 
-          ScrollTrigger.create({
-            trigger: '#hero',
-            start: 'top top',
-            end: '+=450',
-            scrub: true,
-            onRefresh: () => {
-              cachedHeaderRect = headerLogo.getBoundingClientRect();
-            },
-            onUpdate: (self) => {
-              const progress = self.progress;
+          const mm = gsap.matchMedia();
 
-              // Check if we are on mobile dynamically during the update
-              const isMobile = window.innerWidth < 768;
+          mm.add("(max-width: 767px)", () => {
+            // Mobile: Proxy desativado. Logo da navbar aparece quando a do hero sai da tela.
+            gsap.set(proxyLogo, { opacity: 0 });
+            gsap.set(headerLogo, { opacity: 0, y: -10, scale: 0.92 });
+            gsap.set(heroLogo, { clearProps: 'opacity' });
 
-              if (isMobile) {
-                // Mobile: Hero logo rola 100% natural com a página e proxy desativado.
-                gsap.set(heroLogo, { clearProps: 'opacity' });
-                gsap.set(proxyLogo, { opacity: 0 });
-
-                // Detecta se a logo do Hero já saiu de cena (passou para trás da navbar)
-                const heroRect = heroLogo.getBoundingClientRect();
-                const isOutOfScene = heroRect.bottom <= 65;
-
-                if (isOutOfScene) {
-                  // Aparição suave, fluida e elegante quando a logo do hero sai de cena
-                  if (headerLogo.dataset.state !== 'visible') {
-                    headerLogo.dataset.state = 'visible';
-                    gsap.fromTo(
-                      headerLogo,
-                      { y: -12, opacity: 0, scale: 0.92, filter: 'blur(4px)' },
-                      {
-                        y: 0,
-                        opacity: 1,
-                        scale: 1,
-                        filter: 'blur(0px)',
-                        duration: 0.55,
-                        ease: 'power3.out',
-                        clearProps: 'filter',
-                        overwrite: 'auto'
-                      }
-                    );
+            ScrollTrigger.create({
+              trigger: heroLogo,
+              start: 'bottom 65px',
+              end: 'max',
+              onEnter: () => {
+                headerLogo.dataset.state = 'visible';
+                gsap.fromTo(
+                  headerLogo,
+                  { y: -12, opacity: 0, scale: 0.92, filter: 'blur(4px)' },
+                  {
+                    y: 0,
+                    opacity: 1,
+                    scale: 1,
+                    filter: 'blur(0px)',
+                    duration: 0.55,
+                    ease: 'power3.out',
+                    clearProps: 'filter',
+                    overwrite: 'auto'
                   }
-                } else {
-                  // Ao rolar de volta para cima e o Hero reaparecer, a logo da navbar sai suavemente
-                  if (headerLogo.dataset.state === 'visible') {
-                    headerLogo.dataset.state = 'hidden';
-                    gsap.to(headerLogo, {
-                      y: -10,
-                      opacity: 0,
-                      scale: 0.92,
-                      filter: 'blur(3px)',
-                      duration: 0.3,
-                      ease: 'power2.in',
-                      overwrite: 'auto'
-                    });
-                  } else if (!headerLogo.dataset.state) {
-                    headerLogo.dataset.state = 'hidden';
-                    gsap.set(headerLogo, { opacity: 0, y: -10, scale: 0.92 });
-                  }
-                }
-                return;
-              }
-
-              // --- DESKTOP LOGIC (100% intocável) ---
-              if (progress === 0) {
-                gsap.set([proxyLogo, headerLogo], { opacity: 0 });
-                gsap.set(heroLogo, { clearProps: 'opacity' });
-              } else if (progress === 1) {
-                gsap.set([proxyLogo, heroLogo], { opacity: 0 });
-                gsap.set(headerLogo, { opacity: 1 });
-              } else {
-                // Hide both original logos and show proxy
-                gsap.set([heroLogo, headerLogo], { opacity: 0 });
-                gsap.set(proxyLogo, { opacity: 1 });
-
-                const heroRect = heroLogo.getBoundingClientRect();
-                const headerRect = cachedHeaderRect || headerLogo.getBoundingClientRect();
-
-                const targetTop = heroRect.top + (headerRect.top - heroRect.top) * progress;
-                const targetLeft = heroRect.left + (headerRect.left - heroRect.left) * progress;
-                const targetWidth = heroRect.width + (headerRect.width - heroRect.width) * progress;
-
-                if (!proxyLogo.dataset.baseWidth) {
-                  gsap.set(proxyLogo, { top: 0, left: 0, width: 1000 });
-                  proxyLogo.dataset.baseWidth = "1000";
-                }
-
-                const scale = targetWidth / 1000;
-                gsap.set(proxyLogo, {
-                  x: targetLeft,
-                  y: targetTop,
-                  scale: scale
+                );
+              },
+              onLeaveBack: () => {
+                headerLogo.dataset.state = 'hidden';
+                gsap.to(headerLogo, {
+                  y: -10,
+                  opacity: 0,
+                  scale: 0.92,
+                  filter: 'blur(3px)',
+                  duration: 0.3,
+                  ease: 'power2.in',
+                  overwrite: 'auto'
                 });
               }
-            }
+            });
+          });
+
+          mm.add("(min-width: 768px)", () => {
+            // --- DESKTOP LOGIC (100% intocável) ---
+            ScrollTrigger.create({
+              trigger: '#hero',
+              start: 'top top',
+              end: '+=450',
+              scrub: true,
+              onRefresh: () => {
+                cachedHeaderRect = headerLogo.getBoundingClientRect();
+              },
+              onUpdate: (self) => {
+                const progress = self.progress;
+
+                if (progress === 0) {
+                  gsap.set([proxyLogo, headerLogo], { opacity: 0 });
+                  gsap.set(heroLogo, { clearProps: 'opacity' });
+                } else if (progress === 1) {
+                  gsap.set([proxyLogo, heroLogo], { opacity: 0 });
+                  gsap.set(headerLogo, { opacity: 1 });
+                } else {
+                  // Hide both original logos and show proxy
+                  gsap.set([heroLogo, headerLogo], { opacity: 0 });
+                  gsap.set(proxyLogo, { opacity: 1 });
+
+                  const heroRect = heroLogo.getBoundingClientRect();
+                  const headerRect = cachedHeaderRect || headerLogo.getBoundingClientRect();
+
+                  const targetTop = heroRect.top + (headerRect.top - heroRect.top) * progress;
+                  const targetLeft = heroRect.left + (headerRect.left - heroRect.left) * progress;
+                  const targetWidth = heroRect.width + (headerRect.width - heroRect.width) * progress;
+
+                  if (!proxyLogo.dataset.baseWidth) {
+                    gsap.set(proxyLogo, { top: 0, left: 0, width: 1000 });
+                    proxyLogo.dataset.baseWidth = "1000";
+                  }
+
+                  const scale = targetWidth / 1000;
+                  gsap.set(proxyLogo, {
+                    x: targetLeft,
+                    y: targetTop,
+                    scale: scale
+                  });
+                }
+              }
+            });
           });
 
           // --- 2. Nav Items Animation ---
@@ -238,11 +232,11 @@ export const App: React.FC = () => {
           }}
           eventSource={document.getElementById('root') || undefined}
           eventPrefix="client"
-          dpr={[1, 2]}
-          shadows
+          dpr={[1, 1.5]}
           gl={{
             antialias: true,
             alpha: true,
+            powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.15,
           }}
