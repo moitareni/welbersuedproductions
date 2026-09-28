@@ -26,7 +26,7 @@ export const App: React.FC = () => {
       smooth: 1.8, // Increased for a more buttery, premium scroll feel
       smoothTouch: 0.15,
       effects: true,
-      normalizeScroll: false,
+      normalizeScroll: true,
     });
 
     // 2. Mark smoother as ready so pinned sections build their ScrollTriggers in the right context

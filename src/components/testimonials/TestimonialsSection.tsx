@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger } from '../../utils/gsapSetup';
 import { StudioCanvas } from '../studio3d/StudioCanvas';
 import { GlassCard } from './GlassCard';
 import { TESTIMONIALS } from '../../data/testimonials';
+import { RecordingBadge } from '../about/RecordingBadge';
 
 const AnimatedWords = ({ text }: { text: string }) => {
   return (
@@ -60,6 +61,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   const card1Ref = useRef<HTMLDivElement | null>(null);
   const card2Ref = useRef<HTMLDivElement | null>(null);
   const card3Ref = useRef<HTMLDivElement | null>(null);
+  const recordingBadgeRef = useRef<HTMLDivElement | null>(null);
 
   const conclusionContentRef = useRef<HTMLDivElement | null>(null);
 
@@ -86,7 +88,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
       // 1. Choreographed individual exit of testimonial cards & quote badges
       tl.to(
-        [card1Ref.current, quoteBadge1Ref.current],
+        [recordingBadgeRef.current, card1Ref.current, quoteBadge1Ref.current],
         {
           x: 180,
           y: -90,
@@ -158,7 +160,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
       id="testimonials"
       className="relative w-full h-screen bg-onyx-deep overflow-hidden select-none"
     >
-      <div className="absolute inset-0 w-full h-full z-10 pointer-events-none">
+      <div className="hidden lg:block absolute inset-0 w-full h-full z-10 pointer-events-none">
         {shouldRender3D && <StudioCanvas scrollProgressRef={scrollProgressRef} isVisible={isVisible} />}
       </div>
 
@@ -187,68 +189,75 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
       {/* Main 12-Column Responsive Layout */}
       <div className="relative z-20 w-full h-full px-6 md:px-12 lg:px-16 flex flex-col justify-center">
-        <div className="grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 h-full items-end lg:items-center pb-8 md:pb-12 lg:pb-0">
+        <div className="grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 h-full items-center pb-0">
           {/* Left / Center: Left 3D Area is intentionally clear on desktop to spotlight the 3D room */}
           <div className="hidden lg:flex lg:col-span-6 h-full items-center justify-center pointer-events-none">
             {/* Space intentionally kept clear for the 3D studio model */}
           </div>
 
           {/* Right Column: Dynamic Stage Container */}
-          <div className="col-span-4 md:col-span-8 lg:col-span-6 flex flex-col justify-end lg:justify-center items-center lg:items-end relative min-h-0 lg:min-h-140">
+          <div className="col-span-4 md:col-span-8 lg:col-span-6 flex flex-col justify-center items-center lg:items-end relative min-h-0 lg:min-h-140">
             {/* State A: Testimonials Grid (Fades & scatters out smoothly on scroll) */}
             <div className="w-full max-w-xl flex flex-col relative z-20 preserve-3d">
-              {/* Top-Left Floating Quote Badge */}
-              <div
-                ref={quoteBadge1Ref}
-                className="hidden sm:flex absolute -top-5 -left-5 sm:-top-6 sm:-left-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/15 shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full items-center justify-center z-30 pointer-events-none will-change-transform"
-                style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                aria-hidden="true"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-0.5"
+              {/* Recording Badge */}
+              <div ref={recordingBadgeRef} className="preserve-3d mb-4 flex justify-center lg:justify-start pointer-events-none">
+                <RecordingBadge text="O QUE ANDAM FALANDO" variant="minimal" />
+              </div>
+
+              <div className="w-full flex flex-col relative preserve-3d">
+                {/* Top-Left Floating Quote Badge */}
+                <div
+                  ref={quoteBadge1Ref}
+                  className="hidden sm:flex absolute -top-5 -left-5 sm:-top-6 sm:-left-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/15 shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full items-center justify-center z-30 pointer-events-none will-change-transform"
+                  style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                  aria-hidden="true"
                 >
-                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                </svg>
-              </div>
-
-              {/* Bottom-Right Floating Quote Badge */}
-              <div
-                ref={quoteBadge2Ref}
-                className="hidden sm:flex absolute -bottom-5 -right-5 sm:-bottom-6 sm:-right-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/15 shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full items-center justify-center z-30 pointer-events-none will-change-transform"
-                style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                aria-hidden="true"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-0.5 rotate-180"
-                >
-                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                </svg>
-              </div>
-
-              {/* Top Wide Card (Renison Moita) - Initial opacity-85 for subtle translucent glass look */}
-              <div ref={card1Ref} className="preserve-3d mb-2 sm:mb-4 opacity-85">
-                <GlassCard testimonial={TESTIMONIALS[0]} variant="wide" />
-              </div>
-
-              {/* Bottom 2 Columns Grid (Luis Tiago & Eduardo Xavier) - Initial opacity-85 */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 preserve-3d">
-                <div ref={card2Ref} className="preserve-3d h-full opacity-85">
-                  <GlassCard
-                    testimonial={TESTIMONIALS[1]}
-                    variant="compact"
-                    className="h-full"
-                  />
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-0.5"
+                  >
+                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+                  </svg>
                 </div>
-                <div ref={card3Ref} className="preserve-3d h-full opacity-85">
-                  <GlassCard
-                    testimonial={TESTIMONIALS[2]}
-                    variant="compact"
-                    className="h-full"
-                  />
+
+                {/* Bottom-Right Floating Quote Badge */}
+                <div
+                  ref={quoteBadge2Ref}
+                  className="hidden sm:flex absolute -bottom-5 -right-5 sm:-bottom-6 sm:-right-6 w-12 h-12 sm:w-14 sm:h-14 bg-onyx border border-white/15 shadow-[0_10px_25px_rgba(0,0,0,0.8)] rounded-full items-center justify-center z-30 pointer-events-none will-change-transform"
+                  style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5 sm:w-6 sm:h-6 text-brand-red translate-y-0.5 rotate-180"
+                  >
+                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+                  </svg>
+                </div>
+
+                {/* Top Wide Card (Renison Moita) - Initial opacity-85 for subtle translucent glass look */}
+                <div ref={card1Ref} className="preserve-3d mb-2 sm:mb-4 opacity-85">
+                  <GlassCard testimonial={TESTIMONIALS[0]} variant="wide" />
+                </div>
+
+                {/* Bottom 2 Columns Grid (Luis Tiago & Eduardo Xavier) - Initial opacity-85 */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 preserve-3d">
+                  <div ref={card2Ref} className="preserve-3d h-full opacity-85">
+                    <GlassCard
+                      testimonial={TESTIMONIALS[1]}
+                      variant="compact"
+                      className="h-full"
+                    />
+                  </div>
+                  <div ref={card3Ref} className="preserve-3d h-full opacity-85">
+                    <GlassCard
+                      testimonial={TESTIMONIALS[2]}
+                      variant="compact"
+                      className="h-full"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -256,7 +265,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             {/* State B: Conclusion Final Narrative (Positioned Right, Enters upon scroll) */}
             <div
               ref={conclusionContentRef}
-              className="absolute max-w-xl w-full space-y-4 lg:space-y-6 z-30 preserve-3d opacity-0 pointer-events-none flex flex-col items-center lg:items-end text-center lg:text-right bottom-6 md:bottom-10 lg:bottom-auto"
+              className="absolute max-w-xl w-full space-y-4 lg:space-y-6 z-30 preserve-3d opacity-0 pointer-events-none flex flex-col items-center lg:items-end text-center lg:text-right top-1/2 -translate-y-1/2 lg:top-auto lg:translate-y-0 lg:bottom-auto"
             >
               {/* Staggered 3D Headline - Strictly 2 lines */}
               <h2 className="font-brand-title text-heading-xxl text-brand-red leading-[1.05] tracking-tight uppercase preserve-3d text-center lg:text-right">
