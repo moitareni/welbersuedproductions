@@ -7,6 +7,7 @@ import { Navbar } from './components/navbar/Navbar';
 import { HeroSection } from './components/hero/HeroSection';
 import { AboutSection } from './components/about/AboutSection';
 import { PortfolioSection } from './components/portfolio/PortfolioSection';
+import { FaqSection } from './components/faq/FaqSection';
 import { TestimonialsSection } from './components/testimonials/TestimonialsSection';
 import { Footer } from './components/footer/Footer';
 import { ContactModal } from './components/conclusion/ContactModal';
@@ -260,6 +261,7 @@ export const App: React.FC = () => {
               <div className="relative w-full">
                 <PortfolioSection />
               </div>
+              <FaqSection isReady={isSmootherReady} />
               <TestimonialsSection
                 onOpenContact={() => setIsContactOpen(true)}
                 isReady={isSmootherReady}

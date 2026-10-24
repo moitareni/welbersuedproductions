@@ -21,6 +21,12 @@ export interface Testimonial {
   rating: number;
 }
 
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface AudioContextType {
   isPlaying: boolean;
   currentTrackIndex: number;

@@ -200,7 +200,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             {/* State A: Testimonials Grid (Fades & scatters out smoothly on scroll) */}
             <div className="w-full max-w-xl flex flex-col relative z-20 preserve-3d">
               {/* Recording Badge */}
-              <div ref={recordingBadgeRef} className="preserve-3d mb-4 flex justify-center lg:justify-start pointer-events-none">
+              <div ref={recordingBadgeRef} className="preserve-3d mb-4 flex justify-end w-full pointer-events-none">
                 <RecordingBadge text="O QUE ANDAM FALANDO" variant="minimal" />
               </div>
 
@@ -237,21 +237,21 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                   </svg>
                 </div>
 
-                {/* Top Wide Card (Renison Moita) - Initial opacity-85 for subtle translucent glass look */}
-                <div ref={card1Ref} className="preserve-3d mb-2 sm:mb-4 opacity-85">
+                {/* Top Wide Card (Luis Tiago) */}
+                <div ref={card1Ref} className="preserve-3d mb-2 sm:mb-4">
                   <GlassCard testimonial={TESTIMONIALS[0]} variant="wide" />
                 </div>
 
-                {/* Bottom 2 Columns Grid (Luis Tiago & Eduardo Xavier) - Initial opacity-85 */}
+                {/* Bottom 2 Columns Grid (Renison Moita & Ruan Willame) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 preserve-3d">
-                  <div ref={card2Ref} className="preserve-3d h-full opacity-85">
+                  <div ref={card2Ref} className="preserve-3d h-full">
                     <GlassCard
                       testimonial={TESTIMONIALS[1]}
                       variant="compact"
                       className="h-full"
                     />
                   </div>
-                  <div ref={card3Ref} className="preserve-3d h-full opacity-85">
+                  <div ref={card3Ref} className="preserve-3d h-full">
                     <GlassCard
                       testimonial={TESTIMONIALS[2]}
                       variant="compact"

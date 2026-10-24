@@ -162,10 +162,10 @@ html {
     0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* Glass Testimonial Card — Same glass technique as .glass-player */
+/* Glass Testimonial Card — Harmonized with .faq-item and .glass-player */
 .glass-card {
-  /* 1. Base preta translúcida (20% de opacidade) */
-  background: rgba(0, 0, 0, 0.1);
+  /* 1. Base translúcida com gradiente sutil e profundidade (igual ao FAQ) */
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(10, 9, 12, 0.2);
 
   /* 2. Frozen Intenso + Saturação */
   backdrop-filter: blur(12px) saturate(180%);
@@ -181,6 +181,8 @@ html {
     inset 1px 1px 2px rgba(255, 255, 255, 0.20),
     inset -1px -1px 3px rgba(0, 0, 0, 0.2),
     0 10px 40px rgba(0, 0, 0, 0.3);
+
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
 /* Glass Portfolio Track Card — Exact same glass technique as .glass-player */
@@ -334,4 +336,54 @@ html {
 .animate-marquee {
   animation: marquee 20s linear infinite;
   will-change: transform;
+}
+
+/* ==========================================================================
+   FAQ — superfícies e estados base
+   Os estados "fechado" vivem aqui (CSS) e o GSAP só sobrescreve via estilos inline;
+   ao dar ctx.revert() o componente volta sozinho ao estado fechado, sem classes soltas.
+   ========================================================================== */
+.faq-item {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.16);
+  border-left-color: rgba(255, 255, 255, 0.12);
+  transition: border-color 0.5s ease;
+}
+
+.faq-item:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Aberto: a superfície de vidro (.faq-bg) assume o visual; some só a borda base para não duplicar */
+.faq-item[data-open='true'],
+.faq-item[data-open='true']:hover {
+  border-color: transparent;
+}
+
+.faq-bg {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.faq-led {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.faq-panel {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.faq-spot {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 0, 0, 0.1), transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item,
+  .faq-spot {
+    transition: none;
+  }
 }

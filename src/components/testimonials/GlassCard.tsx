@@ -45,15 +45,30 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 }) => {
   const isWide = variant === 'wide';
 
+  // Spotlight vermelho que segue o cursor do mouse (idêntico ao FAQ, sem re-render)
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
-      className={`glass-card rounded-[16px] sm:rounded-[20px] p-4 md:p-6 lg:p-7 relative overflow-hidden transition-all duration-300 flex flex-col justify-between hover:border-white/25 ${className}`}
+      onPointerMove={handlePointerMove}
+      className={`glass-card group/card rounded-[16px] sm:rounded-[20px] p-4 md:p-6 lg:p-7 relative overflow-hidden transition-all duration-500 flex flex-col justify-between hover:border-white/25 ${className}`}
     >
-      {/* Top subtle highlight line */}
-      <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+      {/* Spotlight vermelho sutil que acompanha o cursor (igual ao FAQ) */}
+      <div
+        className="faq-spot absolute inset-0 rounded-[16px] sm:rounded-[20px] pointer-events-none opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 z-0"
+        aria-hidden="true"
+      />
+
+      {/* Top subtle highlight line with transition to brand red glow on hover */}
+      <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none transition-colors duration-500 group-hover/card:via-brand-red/50 z-10" />
 
       {/* Quote Block with Red Left Accent Line (Hidden on mobile) */}
-      <div>
+      <div className="relative z-10">
         <div className="md:border-l-2 md:border-brand-red md:pl-3.5 lg:pl-4">
           <p
             className={`text-platinum font-bold md:font-normal uppercase tracking-wide leading-[1.38] text-[10px] sm:text-[11px] md:text-sm`}
@@ -73,9 +88,9 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         </div>
       </div>
 
-      {/* Divider */}
-      <div>
-        <div className="w-full h-px bg-white/[0.08] mt-4 md:mt-0 mb-3.5 sm:mb-4" />
+      {/* Divider and Footer */}
+      <div className="relative z-10">
+        <div className="w-full h-px bg-white/[0.08] mt-4 md:mt-0 mb-3.5 sm:mb-4 transition-colors duration-500 group-hover/card:bg-white/[0.12]" />
 
         {/* Mobile Footer: Always matching the print layout */}
         <div className="flex md:hidden items-center justify-between gap-2">
