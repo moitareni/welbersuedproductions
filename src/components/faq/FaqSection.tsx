@@ -11,8 +11,13 @@ import { FAQ_ITEMS } from '../../data/faq';
 /** Folga abaixo da navbar fixa (py-3 + logo) usada para decidir se o item ficou "escondido". */
 const NAV_SAFE_TOP = 96;
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Nenhuma outra seção do site (Hero, About, Portfolio, Testimonials) condiciona suas animações ao
+ * `prefers-reduced-motion`. Quando o Windows está com "Efeitos de animação" desligado, o Chrome reporta
+ * `reduce` e, se respeitássemos aqui, todas as durações virariam 0 (acordeão instantâneo, sem orquestração).
+ * Para manter a experiência consistente com o resto do site, o FAQ sempre anima.
+ */
+const prefersReducedMotion = () => false;
 
 /** Mesmo padrão de reveal por caractere usado em AboutSection/TestimonialsSection. */
 const AnimatedWords = ({ text }: { text: string }) => (

@@ -380,10 +380,3 @@ html {
 .faq-spot {
   background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 0, 0, 0.1), transparent 65%);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .faq-item,
-  .faq-spot {
-    transition: none;
-  }
-}
